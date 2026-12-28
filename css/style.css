@@ -1639,3 +1639,11 @@ body {
     animation-iteration-count: 1 !important;
   }
 }
+
+@media screen and (orientation: landscape) and (max-height: 520px) and (max-width: 960px) {
+  body:has(#view-game.active) .panel-stage {
+    height: clamp(90px, 26vh, 130px);
+    aspect-ratio: auto;
+  }
+  body:has(#view-game.active) .mobile-game-tip { display: none; }
+}
