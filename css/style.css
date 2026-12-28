@@ -1271,6 +1271,42 @@ body {
   .tray-card span { font-size: 9px; }
   .game-tip { margin-top: 5px; font-size: 9px; }
 }
+@media screen and (orientation: landscape) and (max-height: 520px) and (max-width: 960px) {
+  body:has(#view-game.active) .page-shell { padding-bottom: 138px; }
+  body:has(#view-game.active) .tray {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    z-index: 60;
+    max-height: 106px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-color: var(--ink);
+    background: rgba(252, 248, 239, .98);
+    box-shadow: 0 -5px 18px rgba(45, 35, 27, .2);
+  }
+  body:has(#view-game.active) .tray-group { min-width: 0; }
+  body:has(#view-game.active) .tray-cards {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: 2px 2px 6px;
+    scrollbar-width: thin;
+  }
+  body:has(#view-game.active) .tray-card { flex: 0 0 68px; }
+  body:has(#view-game.active) .mobile-game-tip {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: 120px;
+    z-index: 59;
+    margin: 0;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: rgba(252, 248, 239, .96);
+  }
+}
 /* Optional, browser-native chapter ending scenes. */
 .status-banner #watchEndingBtn {
   white-space: nowrap;
