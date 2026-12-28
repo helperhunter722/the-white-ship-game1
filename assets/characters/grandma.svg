@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 420" width="320" height="420">
+  <defs>
+    <linearGradient id="grandmaDress" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#607582"/>
+      <stop offset="100%" stop-color="#455661"/>
+    </linearGradient>
+    <linearGradient id="grandmaSkin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ebc0a3"/>
+      <stop offset="100%" stop-color="#d49c79"/>
+    </linearGradient>
+    <linearGradient id="grandmaShawl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e8dcc8"/>
+      <stop offset="100%" stop-color="#cfbe9f"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Shoes -->
+  <ellipse cx="136" cy="390" rx="16" ry="8" fill="#46362b" stroke="#2d231b" stroke-width="3"/>
+  <ellipse cx="184" cy="390" rx="16" ry="8" fill="#46362b" stroke="#2d231b" stroke-width="3"/>
+
+  <!-- Long Village Dress -->
+  <path d="M110 180 Q160 170 210 180 L234 382 Q160 392 86 382 Z" fill="url(#grandmaDress)" stroke="#2d231b" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Apron -->
+  <path d="M126 218 L194 218 L204 366 Q160 374 116 366 Z" fill="#c79e72" stroke="#2d231b" stroke-width="2.8" stroke-linejoin="round"/>
+  <!-- Subtle Kyrgyz border pattern on apron -->
+  <path d="M122 350 L198 350" stroke="#7d5233" stroke-width="2.5" stroke-dasharray="6 4"/>
+
+  <!-- Arms on hips (scolding posture) -->
+  <path d="M110 184 Q72 216 86 248 L122 252" fill="none" stroke="#2d231b" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M110 184 Q72 216 86 248 L122 252" fill="none" stroke="#566a76" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="124" cy="252" r="9" fill="url(#grandmaSkin)" stroke="#2d231b" stroke-width="2.6"/>
+
+  <path d="M210 184 Q248 216 234 248 L198 252" fill="none" stroke="#2d231b" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M210 184 Q248 216 234 248 L198 252" fill="none" stroke="#566a76" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="196" cy="252" r="9" fill="url(#grandmaSkin)" stroke="#2d231b" stroke-width="2.6"/>
+
+  <!-- Kyrgyz Traditional Headscarf / Elechek wrap -->
+  <path d="M100 120 Q100 50 160 48 Q220 50 220 120 Q222 162 204 185 L116 185 Q98 162 100 120 Z" fill="url(#grandmaShawl)" stroke="#2d231b" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Wrap fold -->
+  <path d="M108 82 Q160 72 212 82" fill="none" stroke="#a69173" stroke-width="2.2"/>
+
+  <!-- Face (matching Kyrgyz elder features, stern expression) -->
+  <path d="M118 122 Q118 82 160 82 Q202 82 202 122 Q202 168 160 172 Q118 168 118 122 Z" fill="url(#grandmaSkin)" stroke="#2d231b" stroke-width="3"/>
+
+  <!-- Gray hair parted neatly -->
+  <path d="M120 105 Q140 92 160 98 Q180 92 200 105 Q196 84 160 82 Q124 84 120 105 Z" fill="#b8b5b0" stroke="#2d231b" stroke-width="2.5"/>
+
+  <!-- Stern eyebrows & sharp eyes -->
+  <path d="M128 114 L150 121" stroke="#2d231b" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M192 114 L170 121" stroke="#2d231b" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="139" cy="127" r="4.2" fill="#2d231b"/>
+  <circle cx="181" cy="127" r="4.2" fill="#2d231b"/>
+
+  <!-- Nose & frown -->
+  <path d="M159 131 Q162 138 157 142" fill="none" stroke="#b57d5a" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M146 156 Q160 148 174 156" fill="none" stroke="#2d231b" stroke-width="2.8" stroke-linecap="round"/>
+  <!-- Cheek wrinkles -->
+  <path d="M132 142 Q130 149 134 154" fill="none" stroke="#b57d5a" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M188 142 Q190 149 186 154" fill="none" stroke="#b57d5a" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

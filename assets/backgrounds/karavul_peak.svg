@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <defs>
+    <linearGradient id="kpSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9ec3d6"/>
+      <stop offset="65%" stop-color="#d9e6eb"/>
+      <stop offset="100%" stop-color="#f2e4c9"/>
+    </linearGradient>
+    <linearGradient id="kpLake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5d94b0"/>
+      <stop offset="100%" stop-color="#3f738f"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#kpSky)"/>
+  <!-- Soft clouds -->
+  <path d="M90 88 Q112 68 144 74 Q168 58 198 78 Q218 80 216 96 L82 96 Z" fill="#fcfaf2" opacity="0.85"/>
+  <path d="M410 72 Q438 54 468 62 Q494 48 522 68 Q544 72 542 88 L402 88 Z" fill="#fcfaf2" opacity="0.85"/>
+  <!-- Far snowy range across the lake -->
+  <path d="M0 215 L120 148 L240 198 L390 132 L540 192 L640 158 L640 232 L0 232 Z" fill="#b4c4cb" stroke="#2d231b" stroke-width="2"/>
+  <!-- Distant Issyk-Kul lake strip -->
+  <rect x="0" y="218" width="640" height="62" fill="url(#kpLake)" stroke="#2d231b" stroke-width="2"/>
+  <path d="M60 242 L130 242 M280 256 L380 256 M470 236 L540 236" stroke="#dceff5" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+  <!-- Karavul Peak foreground ridge -->
+  <path d="M0 302 Q180 252 360 282 Q520 262 640 296 L640 420 L0 420 Z" fill="#8b9468" stroke="#2d231b" stroke-width="2.8"/>
+  <!-- Tall wind-swept grass tufts -->
+  <path d="M84 328 Q90 304 102 300 M92 330 Q100 310 112 308 M524 336 Q532 310 546 306" fill="none" stroke="#4f5938" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

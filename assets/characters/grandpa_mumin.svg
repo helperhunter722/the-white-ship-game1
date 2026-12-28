@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 420" width="320" height="420">
+  <defs>
+    <linearGradient id="muminCoat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9e8e75"/>
+      <stop offset="100%" stop-color="#766853"/>
+    </linearGradient>
+    <linearGradient id="muminSkin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ecc0a2"/>
+      <stop offset="100%" stop-color="#d7a07d"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Boots -->
+  <path d="M122 355 L118 390 Q116 398 134 398 L148 398 Q151 396 149 385 L145 355 Z" fill="#46362b" stroke="#2d231b" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M175 355 L171 385 Q169 396 172 398 L186 398 Q204 398 202 390 L198 355 Z" fill="#46362b" stroke="#2d231b" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Trousers -->
+  <path d="M118 290 L122 358 L147 358 L155 312 L165 312 L173 358 L198 358 L202 290 Z" fill="#574e45" stroke="#2d231b" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Work Coat -->
+  <path d="M104 176 Q160 165 216 176 L226 302 Q160 314 94 302 Z" fill="url(#muminCoat)" stroke="#2d231b" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M160 176 L160 307" stroke="#2d231b" stroke-width="2.5"/>
+  <!-- Waist sash -->
+  <path d="M100 245 Q160 253 220 245 L221 258 Q160 266 99 258 Z" fill="#6b5642" stroke="#2d231b" stroke-width="2.5"/>
+
+  <!-- Arms (warm open gesture) -->
+  <path d="M104 180 Q76 218 82 258 Q88 268 100 262 Q104 232 114 206" fill="url(#muminCoat)" stroke="#2d231b" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="90" cy="266" r="10" fill="url(#muminSkin)" stroke="#2d231b" stroke-width="2.8"/>
+
+  <path d="M216 180 Q244 218 238 258 Q232 268 220 262 Q216 232 206 206" fill="url(#muminCoat)" stroke="#2d231b" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="230" cy="266" r="10" fill="url(#muminSkin)" stroke="#2d231b" stroke-width="2.8"/>
+
+  <!-- Ears -->
+  <ellipse cx="109" cy="126" rx="9" ry="12" fill="url(#muminSkin)" stroke="#2d231b" stroke-width="3"/>
+  <ellipse cx="211" cy="126" rx="9" ry="12" fill="url(#muminSkin)" stroke="#2d231b" stroke-width="3"/>
+
+  <!-- Head (Kyrgyz elder matching Boy's heritage) -->
+  <path d="M114 122 Q114 78 160 78 Q206 78 206 122 Q206 172 160 176 Q114 172 114 122 Z" fill="url(#muminSkin)" stroke="#2d231b" stroke-width="3"/>
+
+  <!-- Kyrgyz Ak-Kalpak Felt Hat -->
+  <path d="M118 92 L134 32 Q160 25 186 32 L202 92 Z" fill="#f2ede2" stroke="#2d231b" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M160 29 L160 92" stroke="#5b5247" stroke-width="2"/>
+  <!-- Traditional kalpak brim & ornament -->
+  <path d="M108 92 Q160 82 212 92 L214 106 Q160 96 106 106 Z" fill="#3a332c" stroke="#2d231b" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M143 56 Q150 48 156 58 M177 56 Q170 48 164 58" fill="none" stroke="#5b5247" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Warm rosy cheeks -->
+  <ellipse cx="128" cy="140" rx="9" ry="5" fill="#e28b73" opacity="0.45"/>
+  <ellipse cx="192" cy="140" rx="9" ry="5" fill="#e28b73" opacity="0.45"/>
+
+  <!-- Kind open eyes & soft white eyebrows (matching Grandma, Orozkul & Boy style) -->
+  <path d="M128 115 Q139 110 149 115" fill="none" stroke="#f0ece3" stroke-width="4" stroke-linecap="round"/>
+  <path d="M128 115 Q139 110 149 115" fill="none" stroke="#2d231b" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M171 115 Q181 110 192 115" fill="none" stroke="#f0ece3" stroke-width="4" stroke-linecap="round"/>
+  <path d="M171 115 Q181 110 192 115" fill="none" stroke="#2d231b" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="139" cy="126" r="4.5" fill="#2d231b"/>
+  <circle cx="137.5" cy="124.5" r="1.5" fill="#ffffff"/>
+  <circle cx="181" cy="126" r="4.5" fill="#2d231b"/>
+  <circle cx="179.5" cy="124.5" r="1.5" fill="#ffffff"/>
+
+  <!-- Gentle smile wrinkles -->
+  <path d="M126 135 Q129 142 135 144" fill="none" stroke="#b57d5a" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M194 135 Q191 142 185 144" fill="none" stroke="#b57d5a" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Nose -->
+  <path d="M158 131 Q162 138 157 142" fill="none" stroke="#b57d5a" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- Sparse white mustache & chin beard (as described in the book) -->
+  <path d="M142 152 Q160 158 178 152" fill="none" stroke="#f0ece3" stroke-width="5" stroke-linecap="round"/>
+  <path d="M148 152 Q160 159 172 152" fill="none" stroke="#2d231b" stroke-width="2.3" stroke-linecap="round"/>
+  <path d="M146 164 Q152 184 160 188 Q168 184 174 164 Q160 170 146 164 Z" fill="#f0ece3" stroke="#2d231b" stroke-width="2.4" stroke-linejoin="round"/>
+</svg>

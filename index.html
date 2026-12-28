@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The White Ship — Interactive Literary Companion</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Persistent top navigation hub -->
+  <header class="site-header">
+    <button class="brand" data-route="home" type="button" aria-label="Return to home">
+      <span class="brand-mark" aria-hidden="true">◈</span>
+      <span class="brand-text">The White Ship</span>
+    </button>
+
+    <nav class="main-nav" aria-label="Primary navigation">
+      <button class="nav-link active" data-route="home" type="button">Home</button>
+      <button class="nav-link" data-route="hub" type="button">Game</button>
+      <button class="nav-link" data-route="summary" type="button">Summary</button>
+      <button class="nav-link" data-route="poem" type="button">Poem</button>
+      <button class="nav-link" data-route="trailer" type="button">Trailer</button>
+    </nav>
+
+    <div class="header-actions">
+      <button id="openShareBtn" class="icon-btn" type="button" title="Share / QR Code Setup" aria-label="Share or QR setup">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="6" height="6"/><rect x="15" y="3" width="6" height="6"/><rect x="3" y="15" width="6" height="6"/>
+          <path d="M15 15h2v2h-2zM19 15h2v2h-2zM17 19h4v2h-4zM15 19h1v2h-1z"/>
+        </svg>
+      </button>
+      <button id="openSettingsBtn" class="icon-btn" type="button" title="Audio Settings" aria-label="Open audio settings">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view active" aria-labelledby="home-title">
+      <div class="cover-card">
+        <div class="cover-ornament">CHINGIZ AITMATOV</div>
+        <h1 id="home-title" class="cover-title">The White Ship</h1>
+        <p class="cover-tagline">An Interactive Literary Exhibition — Spoiler-Free</p>
+
+        <div class="cover-illustration" aria-hidden="true">
+          <img src="assets/characters/white_ship.svg" alt="" />
+        </div>
+
+        <p class="cover-intro">
+          Between the mountain forests of Sarıtaş and the blue horizon of Issyk-Kul,
+          a quiet boy carries two tales — a schoolbag and a sacred legend.
+          Arrange the illustrated panels to step inside his world without spoiling the ending.
+        </p>
+
+        <button class="btn-primary btn-hero" data-route="hub" type="button">
+          THE WHITE SHIP GAME
+        </button>
+
+        <div class="future-grid" aria-label="Upcoming companion sections">
+          <button class="future-tile" data-route="summary" type="button">
+            <span class="tile-label">Summary</span>
+            <span class="tile-status">Coming Soon</span>
+          </button>
+          <button class="future-tile" data-route="poem" type="button">
+            <span class="tile-label">Poem</span>
+            <span class="tile-status">Coming Soon</span>
+          </button>
+          <button class="future-tile" data-route="trailer" type="button">
+            <span class="tile-label">Trailer</span>
+            <span class="tile-status">Coming Soon</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME / TEST HUB VIEW -->
+    <section id="view-hub" class="view" aria-labelledby="hubTitle">
+      <div class="cover-card hub-card">
+        <span class="chapter-subtitle">Interactive Exhibition</span>
+        <h2 id="hubTitle" class="hub-title">Choose Your Experience</h2>
+        <p class="cover-intro">
+          Explore the story through spoiler-free illustrated panels, or test your
+          knowledge of the full novel in the literary quiz.
+        </p>
+
+        <div class="mode-grid">
+          <button id="chooseGameBtn" class="mode-card" type="button">
+            <span class="mode-kicker">Spoiler-Free</span>
+            <h3>Game</h3>
+            <p>Arrange characters and scenes across four illustrated storybook chapters.</p>
+          </button>
+
+          <button id="chooseTestBtn" class="mode-card mode-card-test" type="button">
+            <span class="mode-kicker mode-warn">! Contains Spoilers</span>
+            <h3>Test</h3>
+            <p>Answer A–E multiple-choice questions on the full novel and its themes.</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ VIEW -->
+    <section id="view-quiz" class="view" aria-labelledby="quizHeading">
+      <div class="storybook quiz-card">
+        <div class="storybook-top">
+          <span id="quizProgress" class="chapter-subtitle">Question 1 / 8</span>
+          <div class="chapter-controls">
+            <span id="quizScoreBadge" class="score-badge">Score: 0</span>
+            <button class="btn-secondary" data-route="hub" type="button">← Back</button>
+          </div>
+        </div>
+
+        <div id="quizBody" class="quiz-body">
+          <h2 id="quizHeading" class="quiz-question"></h2>
+          <div id="quizOptions" class="quiz-options" role="group" aria-label="Answer choices"></div>
+          <div id="quizFeedback" class="quiz-feedback hidden" role="status"></div>
+          <div class="quiz-actions">
+            <button id="nextQuestionBtn" class="btn-primary hidden" type="button">Next Question →</button>
+          </div>
+        </div>
+
+        <div id="quizSummary" class="quiz-summary hidden">
+          <span class="chapter-subtitle">Quiz Complete</span>
+          <h2 id="quizFinalTitle">Well Done</h2>
+          <p id="quizFinalText"></p>
+          <div class="quiz-summary-actions">
+            <button id="retryQuizBtn" class="btn-primary" type="button">Try Again</button>
+            <button class="btn-secondary" data-route="hub" type="button">Back to Game / Test</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME VIEW -->
+    <section id="view-game" class="view" aria-labelledby="chapterTitle">
+      <div class="storybook">
+        <div class="storybook-top">
+          <div id="chapterTabs" class="chapter-tabs" role="tablist" aria-label="Chapters"></div>
+          <div class="chapter-controls">
+            <button id="hintBtn" class="btn-secondary" type="button">Hint</button>
+            <button id="resetBtn" class="btn-secondary" type="button">Reset</button>
+          </div>
+        </div>
+
+        <div class="chapter-header">
+          <span id="chapterSubtitle" class="chapter-subtitle">Chapter I</span>
+          <h2 id="chapterTitle" class="chapter-title">A Friend Made of Leather</h2>
+          <p id="chapterGoal" class="chapter-goal"></p>
+          <p id="hintBox" class="hint-box hidden" role="status"></p>
+        </div>
+
+        <!-- Comic-strip panels -->
+        <div id="panelGrid" class="panel-grid" aria-live="polite"></div>
+
+        <!-- Subtle status / victory banner -->
+        <div id="statusBanner" class="status-banner hidden" role="status">
+          <div class="status-content">
+            <strong id="statusHeading">Story Complete</strong>
+            <p id="statusMessage"></p>
+          </div>
+          <button id="watchEndingBtn" class="btn-secondary hidden" type="button">Watch ending scene</button>
+          <button id="nextChapterBtn" class="btn-primary hidden" type="button">Next Chapter →</button>
+        </div>
+
+        <!-- Bottom drag-and-drop card tray -->
+        <div class="tray" aria-label="Story card tray">
+          <div class="tray-group">
+            <h3 class="tray-label">Settings</h3>
+            <div id="bgTray" class="tray-cards"></div>
+          </div>
+          <div class="tray-divider" aria-hidden="true"></div>
+          <div class="tray-group">
+            <h3 class="tray-label">Characters &amp; Objects</h3>
+            <div id="tokenTray" class="tray-cards"></div>
+          </div>
+        </div>
+
+        <p class="game-tip">
+          Drag a setting into a panel first, then add up to three characters or objects.
+          Click a placed character or setting badge inside a panel to remove it.
+        </p>
+      </div>
+    </section>
+
+    <!-- FUTURE MODULE PLACEHOLDERS -->
+    <section id="view-summary" class="view placeholder-view">
+      <div class="placeholder-card">
+        <span class="chapter-subtitle">Companion Section</span>
+        <h2>Book Summary</h2>
+        <p>
+          This section is reserved for a concise, spoiler-free English summary
+          of <em>The White Ship</em>. You can add the finished text here later
+          without changing the game engine.
+        </p>
+        <button class="btn-primary" data-route="game" type="button">Play the Game</button>
+      </div>
+    </section>
+
+    <section id="view-poem" class="view placeholder-view">
+      <div class="placeholder-card">
+        <span class="chapter-subtitle">Companion Section</span>
+        <h2>Original Poem</h2>
+        <p>
+          Reserved for an English literary poem inspired by the boy, Issyk-Kul,
+          and the legend of the Horned Mother Deer.
+        </p>
+        <button class="btn-primary" data-route="game" type="button">Play the Game</button>
+      </div>
+    </section>
+
+    <section id="view-trailer" class="view placeholder-view">
+      <div class="placeholder-card">
+        <span class="chapter-subtitle">Companion Section</span>
+        <h2>Book Trailer</h2>
+        <p>
+          Reserved for a short exhibition trailer or embedded video presentation
+          once the final media is ready.
+        </p>
+        <button class="btn-primary" data-route="game" type="button">Play the Game</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- AUDIO SETTINGS MODAL -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="settingsHeading">Audio Settings</h2>
+        <button class="modal-close" data-close-modal="settingsModal" type="button" aria-label="Close settings">×</button>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-meta">
+          <label for="musicVolume">Music / Ambience</label>
+          <span id="musicVolumeValue">35%</span>
+        </div>
+        <div class="setting-controls">
+          <input id="musicVolume" type="range" min="0" max="100" value="35" />
+          <label class="mute-toggle">
+            <input id="musicMute" type="checkbox" />
+            Mute
+          </label>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-meta">
+          <label for="sfxVolume">Sound Effects</label>
+          <span id="sfxVolumeValue">65%</span>
+        </div>
+        <div class="setting-controls">
+          <input id="sfxVolume" type="range" min="0" max="100" value="65" />
+          <label class="mute-toggle">
+            <input id="sfxMute" type="checkbox" />
+            Mute
+          </label>
+        </div>
+      </div>
+
+      <p class="modal-note">
+        All chapter ambience loops and story sound effects load from <code>assets/sounds/</code>
+        and can be replaced anytime.
+      </p>
+    </div>
+  </div>
+
+  <!-- SHARE / QR INFRASTRUCTURE MODAL -->
+  <div id="shareModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shareHeading">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="shareHeading">Exhibition Share &amp; QR Setup</h2>
+        <button class="modal-close" data-close-modal="shareModal" type="button" aria-label="Close share dialog">×</button>
+      </div>
+      <p class="modal-note">
+        Share the public game link or scan its QR code. The QR image is created by an external QR service.
+      </p>
+      <div class="share-box">
+        <label for="shareUrlInput">Public Exhibition URL</label>
+        <div class="share-input-row">
+          <input id="shareUrlInput" type="url" readonly aria-label="Public game URL" />
+          <button id="copyUrlBtn" class="btn-secondary" type="button">Copy</button>
+        </div>
+        <div id="qrSlot" class="qr-slot" aria-live="polite">
+          <span>Open the published game to display its link and QR code.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPOILER WARNING MODAL -->
+  <div id="spoilerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="spoilerHeading">
+    <div class="modal spoiler-modal">
+      <div class="spoiler-icon" aria-hidden="true">!</div>
+      <h2 id="spoilerHeading">Spoiler Warning</h2>
+      <p class="modal-note">
+        This test contains <strong>major spoilers</strong> from <em>The White Ship</em>,
+        including key events from the ending. If you have not read the book yet,
+        consider playing the spoiler-free Game first.
+      </p>
+      <div class="spoiler-actions">
+        <button id="acceptSpoilerBtn" class="btn-primary" type="button">Accept</button>
+        <button class="btn-secondary" data-close-modal="spoilerModal" type="button">Go Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEGEND TRANSITION OVERLAY (Chapter 4) -->
+  <div id="legendOverlay" class="legend-overlay hidden" aria-hidden="true">
+    <div class="legend-overlay-inner">
+      <span class="chapter-subtitle">Chapter IV — Ancient Legend</span>
+      <p>“Long ago, beside the rushing Enesay river…”</p>
+    </div>
+  </div>
+
+  <div id="cinematicOverlay" class="cinematic-overlay hidden" aria-hidden="true">
+    <div class="cinematic-scene" role="dialog" aria-modal="true" aria-labelledby="cinematicTitle">
+      <div class="cinematic-backdrop cinematic-backdrop-primary"></div>
+      <div class="cinematic-backdrop cinematic-backdrop-secondary"></div>
+      <div class="cinematic-backdrop cinematic-backdrop-tertiary"></div>
+      <div class="cinematic-vignette"></div>
+      <div class="cinematic-art"></div>
+      <div class="cinematic-ship cinematic-ship-small"></div>
+      <div class="cinematic-ship cinematic-ship-large"></div>
+      <div class="cinematic-copy">
+        <span id="cinematicKicker" class="cinematic-kicker"></span>
+        <h2 id="cinematicTitle"></h2>
+        <p id="cinematicCaption"></p>
+      </div>
+      <button id="closeCinematicBtn" class="cinematic-close" type="button" aria-label="Close ending scene">×</button>
+    </div>
+  </div>
+
+  <script src="js/assets.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/cinematic.js"></script>
+  <script src="js/chapters.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

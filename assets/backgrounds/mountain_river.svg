@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <defs>
+    <linearGradient id="mrSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c3dce6"/>
+      <stop offset="100%" stop-color="#f0e4cd"/>
+    </linearGradient>
+    <linearGradient id="mrRiver" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#5d9cb0"/>
+      <stop offset="50%" stop-color="#7eb8c9"/>
+      <stop offset="100%" stop-color="#4e8aa1"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#mrSky)"/>
+  <!-- Far hills -->
+  <path d="M0 198 L160 112 L340 176 L500 98 L640 182 L640 245 L0 245 Z" fill="#90a6a3" stroke="#2d231b" stroke-width="2.2"/>
+  <!-- Autumn forest banks -->
+  <path d="M0 220 Q180 195 360 225 Q500 205 640 225 L640 420 L0 420 Z" fill="#829166" stroke="#2d231b" stroke-width="2.5"/>
+  <!-- Rushing river sweeping across -->
+  <path d="M0 282 Q160 248 320 278 Q480 306 640 264 L640 374 Q480 412 320 384 Q160 356 0 388 Z" fill="url(#mrRiver)" stroke="#2d231b" stroke-width="2.6"/>
+  <!-- White rapids lines -->
+  <path d="M36 312 Q96 300 156 310 M240 326 Q320 318 400 330 M468 320 Q536 306 604 316" fill="none" stroke="#eff8fa" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+  <!-- Golden autumn trees -->
+  <g stroke="#2d231b" stroke-width="2.2">
+    <path d="M58 242 L84 162 L110 242 Z" fill="#526e4e"/>
+    <circle cx="152" cy="196" r="28" fill="#c98e49"/>
+    <circle cx="520" cy="188" r="32" fill="#ba793d"/>
+    <path d="M562 246 L592 162 L622 246 Z" fill="#4f6b4b"/>
+  </g>
+</svg>

@@ -1,0 +1,615 @@
+/**
+ * Main application controller for The White Ship web app and Storyteller-style game.
+ */
+(function () {
+  const audio = new window.AudioManager(window.ASSETS.sounds);
+
+  const state = {
+    route: "home",
+    chapterIndex: 0,
+    solvedChapters: new Set(),
+    // Per-chapter array of panel objects: { bg: string|null, chars: string[] }
+    boards: {},
+    selectedTrayItem: null, // Click-to-select fallback alongside drag-and-drop
+    dragPayload: null,
+    legendShown: false,
+    quizIndex: 0,
+    quizScore: 0,
+    quizAnswered: false,
+  };
+
+  // Initialize blank boards for all chapters
+  window.CHAPTERS.forEach((ch) => {
+    state.boards[ch.id] = Array.from({ length: ch.panelCount }, () => ({
+      bg: null,
+      chars: [],
+    }));
+  });
+
+  // DOM refs
+  const views = {
+    home: document.getElementById("view-home"),
+    hub: document.getElementById("view-hub"),
+    quiz: document.getElementById("view-quiz"),
+    game: document.getElementById("view-game"),
+    summary: document.getElementById("view-summary"),
+    poem: document.getElementById("view-poem"),
+    trailer: document.getElementById("view-trailer"),
+  };
+  const legendOverlayEl = document.getElementById("legendOverlay");
+
+  const chapterTabsEl = document.getElementById("chapterTabs");
+  const chapterSubtitleEl = document.getElementById("chapterSubtitle");
+  const chapterTitleEl = document.getElementById("chapterTitle");
+  const chapterGoalEl = document.getElementById("chapterGoal");
+  const hintBoxEl = document.getElementById("hintBox");
+  const panelGridEl = document.getElementById("panelGrid");
+  const bgTrayEl = document.getElementById("bgTray");
+  const tokenTrayEl = document.getElementById("tokenTray");
+  const statusBannerEl = document.getElementById("statusBanner");
+  const statusHeadingEl = document.getElementById("statusHeading");
+  const statusMessageEl = document.getElementById("statusMessage");
+  const watchEndingBtn = document.getElementById("watchEndingBtn");
+  const nextChapterBtn = document.getElementById("nextChapterBtn");
+
+  // Unlock browser audio on first user interaction
+  const unlockOnce = () => {
+    audio.unlock();
+    const ch = currentChapter();
+    if (state.route === "game" && ch?.ambience) {
+      audio.playAmbience(ch.ambience);
+    }
+    window.removeEventListener("pointerdown", unlockOnce);
+    window.removeEventListener("keydown", unlockOnce);
+  };
+  window.addEventListener("pointerdown", unlockOnce);
+  window.addEventListener("keydown", unlockOnce);
+
+  function currentChapter() {
+    return window.CHAPTERS[state.chapterIndex];
+  }
+
+  function currentBoard() {
+    return state.boards[currentChapter().id];
+  }
+
+  // --- Routing ---
+  function navigate(route) {
+    if (!views[route]) return;
+    state.route = route;
+
+    Object.entries(views).forEach(([key, el]) => {
+      el.classList.toggle("active", key === route);
+    });
+    document.querySelectorAll(".nav-link").forEach((btn) => {
+      const target = btn.dataset.route;
+      const isGameSection = target === "hub" && (route === "hub" || route === "game" || route === "quiz");
+      btn.classList.toggle("active", target === route || isGameSection);
+    });
+
+    if (route === "game") {
+      triggerChapterAnimation();
+      renderGame();
+      audio.playAmbience(currentChapter().ambience);
+    } else if (route === "quiz") {
+      audio.stopAmbience();
+      renderQuizQuestion();
+    } else {
+      audio.stopAmbience();
+    }
+  }
+
+  function triggerChapterAnimation() {
+    panelGridEl.classList.remove("chapter-enter");
+    void panelGridEl.offsetWidth;
+    panelGridEl.classList.add("chapter-enter");
+  }
+
+  function maybeShowLegendTransition(ch, panel) {
+    if (ch.id !== "ch04" || state.legendShown) return;
+    if (panel.bg === "enesay_cliff" || panel.chars.includes("mother_deer")) {
+      state.legendShown = true;
+      legendOverlayEl.classList.remove("hidden");
+      void legendOverlayEl.offsetWidth;
+      setTimeout(() => legendOverlayEl.classList.add("hidden"), 2150);
+    }
+  }
+
+  document.querySelectorAll("[data-route]").forEach((btn) => {
+    btn.addEventListener("click", () => navigate(btn.dataset.route));
+  });
+
+  // --- Chapter Selection ---
+  function selectChapter(index) {
+    state.chapterIndex = Math.max(0, Math.min(window.CHAPTERS.length - 1, index));
+    state.selectedTrayItem = null;
+    hintBoxEl.classList.add("hidden");
+    triggerChapterAnimation();
+    renderGame();
+    if (state.route === "game") {
+      audio.playAmbience(currentChapter().ambience);
+    }
+  }
+
+  function renderChapterTabs() {
+    chapterTabsEl.innerHTML = "";
+    window.CHAPTERS.forEach((ch, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chapter-tab";
+      if (idx === state.chapterIndex) btn.classList.add("active");
+      if (state.solvedChapters.has(ch.id)) btn.classList.add("solved");
+      btn.innerHTML = `<span class="chapter-dot" aria-hidden="true"></span>Ch. ${ch.number}`;
+      btn.addEventListener("click", () => selectChapter(idx));
+      chapterTabsEl.appendChild(btn);
+    });
+  }
+
+  // --- Game Rendering ---
+  function renderGame(changedPanelIndex = -1) {
+    const ch = currentChapter();
+    const board = currentBoard();
+
+    renderChapterTabs();
+    chapterSubtitleEl.textContent = ch.subtitle;
+    chapterTitleEl.textContent = ch.title;
+    chapterGoalEl.textContent = ch.goal;
+    hintBoxEl.textContent = ch.hint;
+
+    panelGridEl.className = `panel-grid cols-${ch.panelCount}`;
+    panelGridEl.innerHTML = "";
+
+    const evals = board.map((panel, idx) => ch.evaluatePanel(panel, idx, board));
+
+    board.forEach((panel, idx) => {
+      const ev = evals[idx];
+      const card = document.createElement("article");
+      card.className = `story-panel mood-${ev.mood || "neutral"}`;
+      card.dataset.panelIndex = String(idx);
+
+      // Drag-and-drop listeners
+      card.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        card.classList.add("drag-over");
+      });
+      card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
+      card.addEventListener("drop", (e) => {
+        e.preventDefault();
+        card.classList.remove("drag-over");
+        const payload = parseDropPayload(e);
+        if (payload) applyItemToPanel(idx, payload);
+      });
+
+      // Click-to-place fallback when a tray card is selected
+      card.addEventListener("click", (e) => {
+        if (e.target.closest(".placed-token") || e.target.closest(".panel-bg-badge")) return;
+        if (state.selectedTrayItem) {
+          applyItemToPanel(idx, state.selectedTrayItem);
+        }
+      });
+
+      const stage = document.createElement("div");
+      stage.className = "panel-stage";
+
+      const num = document.createElement("span");
+      num.className = "panel-number";
+      num.textContent = String(idx + 1);
+      stage.appendChild(num);
+
+      if (panel.bg && window.ASSETS.backgrounds[panel.bg]) {
+        const bgAsset = window.ASSETS.backgrounds[panel.bg];
+        const bgImg = document.createElement("img");
+        bgImg.className = "panel-bg";
+        bgImg.src = bgAsset.src;
+        bgImg.alt = bgAsset.label;
+        stage.appendChild(bgImg);
+
+        const bgBadge = document.createElement("button");
+        bgBadge.type = "button";
+        bgBadge.className = "panel-bg-badge";
+        bgBadge.title = "Click to remove setting";
+        bgBadge.textContent = `${bgAsset.label} ×`;
+        bgBadge.addEventListener("click", (e) => {
+          e.stopPropagation();
+          panel.bg = null;
+          renderGame(idx);
+        });
+        stage.appendChild(bgBadge);
+      } else if (panel.chars.length === 0) {
+        const hint = document.createElement("div");
+        hint.className = "panel-empty-hint";
+        hint.textContent = "Drop a setting here";
+        stage.appendChild(hint);
+      }
+
+      panel.chars.forEach((charId) => {
+        const visualId = ev.spriteOverrides?.[charId] || charId;
+        const asset = window.ASSETS.characters[visualId] || window.ASSETS.characters[charId];
+        if (!asset) return;
+
+        const tokenWrap = document.createElement("div");
+        tokenWrap.className = "placed-token";
+        tokenWrap.dataset.id = charId;
+        if (asset.type === "prop") tokenWrap.classList.add("prop-token");
+        if (charId === "white_ship") tokenWrap.classList.add("ship-token");
+        tokenWrap.title = `Click to remove ${asset.label}`;
+
+        if (ev.speech && ev.speech.target === charId) {
+          const bubble = document.createElement("div");
+          bubble.className = "speech-bubble";
+          bubble.textContent = ev.speech.text;
+          tokenWrap.appendChild(bubble);
+        }
+
+        const img = document.createElement("img");
+        img.src = asset.src;
+        img.alt = asset.label;
+        tokenWrap.appendChild(img);
+
+        tokenWrap.addEventListener("click", (e) => {
+          e.stopPropagation();
+          panel.chars = panel.chars.filter((id) => id !== charId);
+          renderGame(idx);
+        });
+
+        stage.appendChild(tokenWrap);
+      });
+
+      const caption = document.createElement("div");
+      caption.className = "panel-caption";
+      caption.textContent = ev.caption;
+
+      card.appendChild(stage);
+      card.appendChild(caption);
+      panelGridEl.appendChild(card);
+    });
+
+    // Play the SFX for the panel the user just interacted with
+    if (changedPanelIndex >= 0 && evals[changedPanelIndex]?.sfx) {
+      audio.playSfx(evals[changedPanelIndex].sfx);
+    }
+
+    renderTray(ch);
+    updateGoalStatus(ch, ch.checkGoal(evals, board));
+  }
+
+  function renderTray(ch) {
+    bgTrayEl.innerHTML = "";
+    ch.backgrounds.forEach((bgId) => {
+      const asset = window.ASSETS.backgrounds[bgId];
+      if (!asset) return;
+      bgTrayEl.appendChild(createTrayCard({ kind: "bg", id: bgId }, asset, true));
+    });
+
+    tokenTrayEl.innerHTML = "";
+    ch.tokens.forEach((tokenId) => {
+      const asset = window.ASSETS.characters[tokenId];
+      if (!asset) return;
+      tokenTrayEl.appendChild(createTrayCard({ kind: "char", id: tokenId }, asset, false));
+    });
+  }
+
+  function createTrayCard(payload, asset, isBg) {
+    const card = document.createElement("div");
+    card.className = `tray-card ${isBg ? "bg-card" : ""}`;
+    card.draggable = true;
+    card.setAttribute("role", "button");
+    card.tabIndex = 0;
+
+    if (
+      state.selectedTrayItem &&
+      state.selectedTrayItem.kind === payload.kind &&
+      state.selectedTrayItem.id === payload.id
+    ) {
+      card.classList.add("selected");
+    }
+
+    card.innerHTML = `
+      <div class="tray-card-art">
+        <img src="${asset.src}" alt="${asset.label}" />
+      </div>
+      <span>${asset.label}</span>
+    `;
+
+    card.addEventListener("dragstart", (e) => {
+      state.dragPayload = payload;
+      e.dataTransfer.setData("application/json", JSON.stringify(payload));
+      e.dataTransfer.effectAllowed = "copy";
+    });
+
+    card.addEventListener("click", () => {
+      const isSame =
+        state.selectedTrayItem &&
+        state.selectedTrayItem.kind === payload.kind &&
+        state.selectedTrayItem.id === payload.id;
+      state.selectedTrayItem = isSame ? null : payload;
+      renderTray(currentChapter());
+    });
+
+    return card;
+  }
+
+  function parseDropPayload(event) {
+    try {
+      const raw = event.dataTransfer.getData("application/json");
+      if (raw) return JSON.parse(raw);
+    } catch (_) {
+      // Fallback to in-memory payload if dataTransfer is unavailable.
+    }
+    return state.dragPayload;
+  }
+
+  function applyItemToPanel(panelIndex, payload) {
+    const board = currentBoard();
+    const panel = board[panelIndex];
+    if (!panel) return;
+
+    if (payload.kind === "bg") {
+      panel.bg = payload.id;
+    } else if (payload.kind === "char") {
+      if (!panel.chars.includes(payload.id)) {
+        // Allow up to 3 characters/props per panel (e.g., Grandpa + Boy + Schoolbag)
+        if (panel.chars.length >= 3) {
+          panel.chars.shift();
+        }
+        panel.chars.push(payload.id);
+      }
+    }
+
+    maybeShowLegendTransition(currentChapter(), panel);
+    state.selectedTrayItem = null;
+    renderGame(panelIndex);
+  }
+
+  function updateGoalStatus(ch, result) {
+    if (result.solved) {
+      const newlySolved = !state.solvedChapters.has(ch.id);
+      state.solvedChapters.add(ch.id);
+      if (newlySolved) {
+        audio.playSfx("puzzle_correct");
+      }
+      statusBannerEl.classList.remove("hidden");
+      statusBannerEl.classList.add("solved");
+      statusHeadingEl.textContent = "Chapter Complete";
+      statusMessageEl.textContent = result.message;
+
+      const hasNext = state.chapterIndex < window.CHAPTERS.length - 1;
+      nextChapterBtn.classList.toggle("hidden", !hasNext);
+      watchEndingBtn.classList.remove("hidden");
+      renderChapterTabs();
+    } else if (result.message) {
+      statusBannerEl.classList.remove("hidden", "solved");
+      statusHeadingEl.textContent = "An Alternate Ending";
+      statusMessageEl.textContent = result.message;
+      nextChapterBtn.classList.add("hidden");
+      watchEndingBtn.classList.add("hidden");
+    } else {
+      statusBannerEl.classList.add("hidden");
+      statusBannerEl.classList.remove("solved");
+      nextChapterBtn.classList.add("hidden");
+      watchEndingBtn.classList.add("hidden");
+    }
+  }
+
+  // --- Controls ---
+  document.getElementById("hintBtn").addEventListener("click", () => {
+    hintBoxEl.classList.toggle("hidden");
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    const ch = currentChapter();
+    state.boards[ch.id] = Array.from({ length: ch.panelCount }, () => ({ bg: null, chars: [] }));
+    state.selectedTrayItem = null;
+    hintBoxEl.classList.add("hidden");
+    renderGame();
+  });
+
+  nextChapterBtn.addEventListener("click", () => {
+    if (state.chapterIndex < window.CHAPTERS.length - 1) {
+      selectChapter(state.chapterIndex + 1);
+    }
+  });
+
+  watchEndingBtn.addEventListener("click", () => {
+    window.Cinematic?.play(currentChapter().id, audio);
+  });
+
+  // --- Hub & Quiz Logic ---
+  const spoilerModal = document.getElementById("spoilerModal");
+  const quizProgressEl = document.getElementById("quizProgress");
+  const quizScoreBadgeEl = document.getElementById("quizScoreBadge");
+  const quizBodyEl = document.getElementById("quizBody");
+  const quizHeadingEl = document.getElementById("quizHeading");
+  const quizOptionsEl = document.getElementById("quizOptions");
+  const quizFeedbackEl = document.getElementById("quizFeedback");
+  const nextQuestionBtn = document.getElementById("nextQuestionBtn");
+  const quizSummaryEl = document.getElementById("quizSummary");
+  const quizFinalTitleEl = document.getElementById("quizFinalTitle");
+  const quizFinalTextEl = document.getElementById("quizFinalText");
+  const LETTERS = ["A", "B", "C", "D", "E"];
+
+  document.getElementById("chooseGameBtn").addEventListener("click", () => navigate("game"));
+  document.getElementById("chooseTestBtn").addEventListener("click", () => {
+    spoilerModal.classList.remove("hidden");
+  });
+  document.getElementById("acceptSpoilerBtn").addEventListener("click", () => {
+    spoilerModal.classList.add("hidden");
+    resetQuiz();
+    navigate("quiz");
+  });
+
+  function resetQuiz() {
+    state.quizIndex = 0;
+    state.quizScore = 0;
+    state.quizAnswered = false;
+    quizBodyEl.classList.remove("hidden");
+    quizSummaryEl.classList.add("hidden");
+    renderQuizQuestion();
+  }
+
+  function renderQuizQuestion() {
+    const questions = window.QUIZ_QUESTIONS || [];
+    if (state.quizIndex >= questions.length) {
+      quizBodyEl.classList.add("hidden");
+      quizSummaryEl.classList.remove("hidden");
+      quizProgressEl.textContent = "Finished";
+      quizScoreBadgeEl.textContent = `Score: ${state.quizScore} / ${questions.length}`;
+      quizFinalTitleEl.textContent =
+        state.quizScore >= questions.length - 1 ? "Outstanding!" :
+        state.quizScore >= Math.ceil(questions.length / 2) ? "Well Done" : "Keep Reading";
+      quizFinalTextEl.textContent = `You answered ${state.quizScore} out of ${questions.length} questions correctly.`;
+      return;
+    }
+
+    const q = questions[state.quizIndex];
+    state.quizAnswered = false;
+    quizProgressEl.textContent = `Question ${state.quizIndex + 1} / ${questions.length}`;
+    quizScoreBadgeEl.textContent = `Score: ${state.quizScore}`;
+    quizHeadingEl.textContent = q.question;
+    quizFeedbackEl.classList.add("hidden");
+    quizFeedbackEl.classList.remove("correct", "incorrect");
+    nextQuestionBtn.classList.add("hidden");
+    quizOptionsEl.innerHTML = "";
+
+    q.options.forEach((optText, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "quiz-option";
+      btn.innerHTML = `<span class="option-letter">${LETTERS[idx]}</span><span>${optText}</span>`;
+      btn.addEventListener("click", () => handleQuizAnswer(idx, btn));
+      quizOptionsEl.appendChild(btn);
+    });
+  }
+
+  function handleQuizAnswer(chosenIdx, clickedBtn) {
+    if (state.quizAnswered) return;
+    state.quizAnswered = true;
+
+    const q = window.QUIZ_QUESTIONS[state.quizIndex];
+    const buttons = quizOptionsEl.querySelectorAll(".quiz-option");
+    buttons.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.answer) b.classList.add("correct");
+    });
+
+    if (chosenIdx === q.answer) {
+      state.quizScore += 1;
+      audio.playSfx("quiz_correct");
+      quizFeedbackEl.className = "quiz-feedback correct";
+      quizFeedbackEl.textContent = `Correct — ${q.explanation}`;
+    } else {
+      clickedBtn.classList.add("incorrect");
+      audio.playSfx("quiz_incorrect");
+      quizFeedbackEl.className = "quiz-feedback incorrect";
+      quizFeedbackEl.textContent = `Incorrect — ${q.explanation}`;
+    }
+
+    quizScoreBadgeEl.textContent = `Score: ${state.quizScore}`;
+    nextQuestionBtn.textContent =
+      state.quizIndex === window.QUIZ_QUESTIONS.length - 1 ? "See Results →" : "Next Question →";
+    nextQuestionBtn.classList.remove("hidden");
+  }
+
+  nextQuestionBtn.addEventListener("click", () => {
+    state.quizIndex += 1;
+    renderQuizQuestion();
+  });
+
+  document.getElementById("retryQuizBtn").addEventListener("click", resetQuiz);
+
+  // --- Settings Modal ---
+  const settingsModal = document.getElementById("settingsModal");
+  const shareModal = document.getElementById("shareModal");
+  const musicVolumeInput = document.getElementById("musicVolume");
+  const musicVolumeValue = document.getElementById("musicVolumeValue");
+  const musicMuteInput = document.getElementById("musicMute");
+  const sfxVolumeInput = document.getElementById("sfxVolume");
+  const sfxVolumeValue = document.getElementById("sfxVolumeValue");
+  const sfxMuteInput = document.getElementById("sfxMute");
+
+  function syncAudioUI() {
+    musicVolumeInput.value = Math.round(audio.musicVolume * 100);
+    musicVolumeValue.textContent = `${Math.round(audio.musicVolume * 100)}%`;
+    musicMuteInput.checked = audio.musicMuted;
+
+    sfxVolumeInput.value = Math.round(audio.sfxVolume * 100);
+    sfxVolumeValue.textContent = `${Math.round(audio.sfxVolume * 100)}%`;
+    sfxMuteInput.checked = audio.sfxMuted;
+  }
+
+  musicVolumeInput.addEventListener("input", () => {
+    const val = Number(musicVolumeInput.value) / 100;
+    audio.setMusicVolume(val);
+    musicVolumeValue.textContent = `${musicVolumeInput.value}%`;
+  });
+
+  musicMuteInput.addEventListener("change", () => {
+    audio.setMusicMuted(musicMuteInput.checked);
+  });
+
+  sfxVolumeInput.addEventListener("input", () => {
+    const val = Number(sfxVolumeInput.value) / 100;
+    audio.setSfxVolume(val);
+    sfxVolumeValue.textContent = `${sfxVolumeInput.value}%`;
+  });
+
+  sfxMuteInput.addEventListener("change", () => {
+    audio.setSfxMuted(sfxMuteInput.checked);
+  });
+
+  document.getElementById("openSettingsBtn").addEventListener("click", () => {
+    syncAudioUI();
+    settingsModal.classList.remove("hidden");
+  });
+
+  const shareUrlInput = document.getElementById("shareUrlInput");
+  const qrSlot = document.getElementById("qrSlot");
+  const currentPublicUrl = /^https?:$/.test(window.location.protocol) ? window.location.href : "";
+
+  function renderShareQr(url) {
+    if (!url) {
+      qrSlot.innerHTML = "<span>QR code appears after this game is published online.</span>";
+      return;
+    }
+    const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(url)}`;
+    qrSlot.innerHTML = `<img src="${qrImageUrl}" alt="QR code for the public game link"><span>Scan to open the game on your phone.</span>`;
+  }
+
+  document.getElementById("openShareBtn").addEventListener("click", () => {
+    shareUrlInput.value = currentPublicUrl;
+    renderShareQr(currentPublicUrl);
+    shareModal.classList.remove("hidden");
+  });
+
+  document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.getElementById(btn.dataset.closeModal).classList.add("hidden");
+    });
+  });
+
+  [settingsModal, shareModal, spoilerModal].forEach((modal) => {
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.add("hidden");
+    });
+  });
+
+  // Share the public URL and display a QR code for it.
+  document.getElementById("copyUrlBtn").addEventListener("click", async () => {
+    const url = shareUrlInput.value.trim();
+    if (!url) {
+      renderShareQr("");
+      return;
+    }
+    renderShareQr(url);
+    try {
+      await navigator.clipboard.writeText(url);
+      qrSlot.insertAdjacentHTML("beforeend", "<span class=\"share-copy-status\">Link copied.</span>");
+    } catch (_) {
+      qrSlot.insertAdjacentHTML("beforeend", "<span class=\"share-copy-status\">Select and copy the link above.</span>");
+    }
+  });
+
+  // Initial render
+  syncAudioUI();
+  renderGame();
+})();

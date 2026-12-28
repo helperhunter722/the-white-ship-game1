@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <defs>
+    <linearGradient id="ikSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8bb8d1"/>
+      <stop offset="65%" stop-color="#d8e7ed"/>
+      <stop offset="100%" stop-color="#f7e3c1"/>
+    </linearGradient>
+    <linearGradient id="ikWater" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5c98b5"/>
+      <stop offset="100%" stop-color="#336b87"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#ikSky)"/>
+  <!-- Warm afternoon sun -->
+  <circle cx="510" cy="112" r="42" fill="#f9e6b3" opacity="0.85"/>
+  <!-- Distant Tien Shan snowy peaks -->
+  <path d="M0 210 L100 138 L210 188 L330 118 L450 184 L560 136 L640 182 L640 228 L0 228 Z" fill="#b3c4cc" stroke="#2d231b" stroke-width="2"/>
+  <path d="M330 118 L302 156 L332 146 L360 158 Z" fill="#ffffff" opacity="0.85"/>
+  <!-- Wide glowing Issyk-Kul lake -->
+  <rect x="0" y="218" width="640" height="170" fill="url(#ikWater)" stroke="#2d231b" stroke-width="2.5"/>
+  <!-- Shimmer lines -->
+  <path d="M40 250 Q120 244 200 250 M300 278 Q420 272 540 278 M110 318 Q210 312 310 318 M410 342 Q500 338 590 342" fill="none" stroke="#dceff5" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+  <!-- Soft sandy shore edge at bottom -->
+  <path d="M0 374 Q180 356 360 372 Q510 358 640 372 L640 420 L0 420 Z" fill="#d9c6a0" stroke="#2d231b" stroke-width="2.5"/>
+</svg>

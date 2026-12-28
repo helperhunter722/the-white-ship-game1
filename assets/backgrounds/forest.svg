@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <defs>
+    <linearGradient id="foSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3c5263"/>
+      <stop offset="65%" stop-color="#6e7c85"/>
+      <stop offset="100%" stop-color="#c49c70"/>
+    </linearGradient>
+    <radialGradient id="fireGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f5c369" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#f5c369" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#foSky)"/>
+  <!-- Moon -->
+  <circle cx="518" cy="78" r="26" fill="#f5eed7" opacity="0.9"/>
+  <!-- Deep forest pines -->
+  <g stroke="#2d231b" stroke-width="2.4" fill="#354a3d">
+    <path d="M22 310 L72 110 L122 310 Z"/>
+    <path d="M104 300 L152 135 L200 300 Z"/>
+    <path d="M440 300 L488 135 L536 300 Z"/>
+    <path d="M518 310 L568 108 L618 310 Z"/>
+  </g>
+  <!-- Clearing ground -->
+  <path d="M0 296 Q320 274 640 296 L640 420 L0 420 Z" fill="#5e5440" stroke="#2d231b" stroke-width="2.5"/>
+  <!-- Warm campfire glow -->
+  <circle cx="320" cy="340" r="110" fill="url(#fireGlow)"/>
+  <!-- Campfire logs & flame -->
+  <path d="M294 358 L346 348 M296 348 L344 360" stroke="#473222" stroke-width="8" stroke-linecap="round"/>
+  <path d="M320 304 Q342 332 334 352 Q320 360 306 352 Q298 332 320 304 Z" fill="#e88c3f" stroke="#2d231b" stroke-width="2.2"/>
+  <path d="M320 322 Q330 338 326 349 Q320 354 314 349 Q310 338 320 322 Z" fill="#f7da74"/>
+</svg>

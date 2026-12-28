@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <defs>
+    <linearGradient id="mpSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c3d9e3"/>
+      <stop offset="100%" stop-color="#f2e6cf"/>
+    </linearGradient>
+    <linearGradient id="mpSlope" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9e9975"/>
+      <stop offset="100%" stop-color="#7c7555"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#mpSky)"/>
+  <!-- Far snowy mountains -->
+  <path d="M0 220 L140 90 L280 190 L440 80 L640 195 L640 280 L0 280 Z" fill="#a2b4ba" stroke="#2d231b" stroke-width="2.5"/>
+  <!-- Mid slope -->
+  <path d="M0 240 Q220 180 420 235 Q540 210 640 245 L640 420 L0 420 Z" fill="url(#mpSlope)" stroke="#2d231b" stroke-width="2.5"/>
+  <!-- Winding dirt path -->
+  <path d="M120 420 Q230 330 310 295 Q390 265 445 232 L485 238 Q420 278 355 318 Q280 365 255 420 Z" fill="#d9c6a3" stroke="#2d231b" stroke-width="2.2"/>
+  <!-- Friendly pine trees -->
+  <g stroke="#2d231b" stroke-width="2.2" fill="#4f6d4f">
+    <path d="M72 250 L102 170 L132 250 Z"/>
+    <path d="M80 212 L102 152 L124 212 Z"/>
+    <path d="M510 258 L542 168 L574 258 Z"/>
+    <path d="M520 216 L542 148 L564 216 Z"/>
+  </g>
+  <!-- Storybook favorite boulders (Camel & Tank rocks) -->
+  <path d="M40 340 Q48 296 96 298 Q138 302 146 346 Z" fill="#9c8a7a" stroke="#2d231b" stroke-width="2.5"/>
+  <path d="M474 352 Q488 308 548 312 Q594 316 604 356 Z" fill="#8f8377" stroke="#2d231b" stroke-width="2.5"/>
+</svg>
