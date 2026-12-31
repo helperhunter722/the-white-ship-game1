@@ -965,6 +965,89 @@ body {
   color: var(--terracotta);
 }
 
+/* Mini Glossary Modal */
+.glossary-modal {
+  max-width: 500px;
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.glossary-subtitle {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.glossary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding-right: 4px;
+  margin-bottom: 6px;
+}
+
+.glossary-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 10px;
+  align-items: baseline;
+  padding: 9px 12px;
+  background: var(--paper);
+  border: 1.5px solid #d5c5aa;
+  border-radius: 9px;
+}
+
+.glossary-word {
+  font-weight: 700;
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+.glossary-level {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--lake);
+  background: var(--lake-soft);
+  color: var(--lake);
+  font-size: 10.5px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.glossary-meaning {
+  grid-column: 1 / -1;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+.glossary-empty {
+  padding: 18px 14px;
+  border: 1.5px dashed #8a7863;
+  border-radius: 10px;
+  background: var(--paper);
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .glossary-modal {
+    max-height: 90vh;
+    padding: 14px 18px;
+  }
+  .glossary-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
 /* Spoiler Modal */
 .spoiler-modal {
   text-align: center;

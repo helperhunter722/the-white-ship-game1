@@ -97,6 +97,8 @@
     } else {
       audio.stopAmbience();
     }
+
+    updateGlossaryButtonVisibility();
   }
 
   function triggerChapterAnimation() {
@@ -517,6 +519,64 @@
 
   document.getElementById("retryQuizBtn").addEventListener("click", resetQuiz);
 
+  // --- Context-Aware Mini Glossary (non-destructive overlay) ---
+  const glossaryModal = document.getElementById("glossaryModal");
+  const openGlossaryBtn = document.getElementById("openGlossaryBtn");
+  const glossaryHeadingEl = document.getElementById("glossaryHeading");
+  const glossarySubtitleEl = document.getElementById("glossarySubtitle");
+  const glossaryListEl = document.getElementById("glossaryList");
+
+  function updateGlossaryButtonVisibility() {
+    // Intentionally excluded on the Trailer page
+    openGlossaryBtn.classList.toggle("hidden", state.route === "trailer");
+  }
+
+  function getActiveGlossaryData() {
+    const g = window.GLOSSARY;
+    if (!g) return null;
+    if (state.route === "game") {
+      const ch = currentChapter();
+      return g.game?.[ch.id] || null;
+    }
+    return g[state.route] || null;
+  }
+
+  function renderGlossary() {
+    const data = getActiveGlossaryData();
+    glossaryListEl.innerHTML = "";
+
+    if (!data) {
+      glossaryHeadingEl.textContent = "Mini Glossary";
+      glossarySubtitleEl.textContent = "";
+      glossaryListEl.innerHTML = `<div class="glossary-empty">No glossary entries configured for this page yet.</div>`;
+      return;
+    }
+
+    glossaryHeadingEl.textContent = data.title || "Mini Glossary";
+    glossarySubtitleEl.textContent = data.subtitle || "";
+
+    if (!data.entries || data.entries.length === 0) {
+      glossaryListEl.innerHTML = `<div class="glossary-empty">Vocabulary list ready — add words in <code>js/glossary.js</code> once this section's text is added.</div>`;
+      return;
+    }
+
+    data.entries.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "glossary-item";
+      const badge = item.level ? `<span class="glossary-level">${item.level}</span>` : "";
+      row.innerHTML = `
+        <div class="glossary-word">${item.word}${badge}</div>
+        <div class="glossary-meaning">${item.meaning}</div>
+      `;
+      glossaryListEl.appendChild(row);
+    });
+  }
+
+  openGlossaryBtn.addEventListener("click", () => {
+    renderGlossary();
+    glossaryModal.classList.remove("hidden");
+  });
+
   // --- Settings Modal ---
   const settingsModal = document.getElementById("settingsModal");
   const shareModal = document.getElementById("shareModal");
@@ -587,7 +647,7 @@
     });
   });
 
-  [settingsModal, shareModal, spoilerModal].forEach((modal) => {
+  [settingsModal, shareModal, spoilerModal, glossaryModal].forEach((modal) => {
     modal.addEventListener("click", (e) => {
       if (e.target === modal) modal.classList.add("hidden");
     });
@@ -611,5 +671,6 @@
 
   // Initial render
   syncAudioUI();
+  updateGlossaryButtonVisibility();
   renderGame();
 })();

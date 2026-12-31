@@ -23,6 +23,13 @@
     </nav>
 
     <div class="header-actions">
+      <button id="openGlossaryBtn" class="icon-btn" type="button" title="Mini Glossary" aria-label="Open mini glossary">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          <path d="M8 7h8M8 11h6"/>
+        </svg>
+      </button>
       <button id="openShareBtn" class="icon-btn" type="button" title="Share / QR Code Setup" aria-label="Share or QR setup">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="3" width="6" height="6"/><rect x="15" y="3" width="6" height="6"/><rect x="3" y="15" width="6" height="6"/>
@@ -228,6 +235,23 @@
     </section>
   </main>
 
+  <!-- CONTEXT-AWARE MINI GLOSSARY MODAL (non-destructive overlay) -->
+  <div id="glossaryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="glossaryHeading">
+    <div class="modal glossary-modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="glossaryHeading">Mini Glossary</h2>
+          <p id="glossarySubtitle" class="glossary-subtitle"></p>
+        </div>
+        <button class="modal-close" data-close-modal="glossaryModal" type="button" aria-label="Close glossary">×</button>
+      </div>
+      <div id="glossaryList" class="glossary-list" aria-live="polite"></div>
+      <p class="modal-note">
+        Closing this dictionary returns you right where you left off.
+      </p>
+    </div>
+  </div>
+
   <!-- AUDIO SETTINGS MODAL -->
   <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
     <div class="modal">
@@ -346,6 +370,7 @@
   </div>
   <script src="js/assets.js"></script>
   <script src="js/audio.js"></script>
+  <script src="js/glossary.js"></script>
   <script src="js/cinematic.js"></script>
   <script src="js/chapters.js"></script>
   <script src="js/quiz.js"></script>
