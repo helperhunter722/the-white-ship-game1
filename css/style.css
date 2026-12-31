@@ -104,6 +104,108 @@ body {
   gap: 8px;
 }
 
+.dict-nav-btn {
+  padding: 6px 12px;
+  border: 1.8px solid var(--lake);
+  border-radius: 999px;
+  background: var(--lake-soft);
+  color: var(--lake);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s, color 0.18s;
+}
+
+.dict-nav-btn:hover,
+.dict-nav-btn.active {
+  background: var(--lake);
+  color: #fcfaf4;
+}
+
+.header-divider {
+  width: 1.5px;
+  height: 22px;
+  background: #cbbba0;
+  margin: 0 2px;
+}
+
+/* Full Dictionary Page */
+.dict-page {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.dict-title {
+  margin: 0;
+  font-size: 28px;
+}
+
+.dict-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 18px 0 16px;
+}
+
+.dict-search {
+  width: 100%;
+  padding: 10px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fffdf7;
+  font-family: inherit;
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+.dict-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dict-filter-btn {
+  padding: 5px 11px;
+  border: 1.5px solid #a6957c;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.dict-filter-btn.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper-light);
+  font-weight: 700;
+}
+
+.dict-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dict-source-tag {
+  font-size: 11px;
+  color: #7d6b56;
+  font-style: italic;
+  text-align: right;
+}
+
+@media (max-width: 680px) {
+  .dict-grid {
+    grid-template-columns: 1fr;
+  }
+  .header-divider {
+    display: none;
+  }
+}
+
 .icon-btn {
   width: 36px;
   height: 36px;

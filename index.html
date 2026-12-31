@@ -23,7 +23,11 @@
     </nav>
 
     <div class="header-actions">
-      <button id="openGlossaryBtn" class="icon-btn" type="button" title="Mini Glossary" aria-label="Open mini glossary">
+      <button id="openDictionaryBtn" class="dict-nav-btn" data-route="dictionary" type="button" title="Full Dictionary">
+        Dictionary
+      </button>
+      <span class="header-divider" aria-hidden="true"></span>
+      <button id="openGlossaryBtn" class="icon-btn" type="button" title="Mini Glossary (this page)" aria-label="Open mini glossary">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
           <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
@@ -231,6 +235,26 @@
           once the final media is ready.
         </p>
         <button class="btn-primary" data-route="game" type="button">Play the Game</button>
+      </div>
+    </section>
+
+    <!-- FULL DICTIONARY VIEW -->
+    <section id="view-dictionary" class="view" aria-labelledby="dictHeading">
+      <div class="storybook dict-page">
+        <div class="storybook-top">
+          <div>
+            <span class="chapter-subtitle">Complete Reference</span>
+            <h2 id="dictHeading" class="dict-title">Dictionary</h2>
+          </div>
+          <span id="dictCountBadge" class="score-badge">0 words</span>
+        </div>
+
+        <div class="dict-controls">
+          <input id="dictSearchInput" class="dict-search" type="search" placeholder="Search English or Turkish meaning..." aria-label="Search dictionary" />
+          <div id="dictFilterBar" class="dict-filters" role="group" aria-label="Filter by section"></div>
+        </div>
+
+        <div id="fullDictGrid" class="dict-grid" aria-live="polite"></div>
       </div>
     </section>
   </main>

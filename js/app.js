@@ -35,6 +35,7 @@
     summary: document.getElementById("view-summary"),
     poem: document.getElementById("view-poem"),
     trailer: document.getElementById("view-trailer"),
+    dictionary: document.getElementById("view-dictionary"),
   };
   const legendOverlayEl = document.getElementById("legendOverlay");
 
@@ -86,6 +87,8 @@
       const isGameSection = target === "hub" && (route === "hub" || route === "game" || route === "quiz");
       btn.classList.toggle("active", target === route || isGameSection);
     });
+    const dictNavBtn = document.getElementById("openDictionaryBtn");
+    if (dictNavBtn) dictNavBtn.classList.toggle("active", route === "dictionary");
 
     if (route === "game") {
       triggerChapterAnimation();
@@ -94,6 +97,9 @@
     } else if (route === "quiz") {
       audio.stopAmbience();
       renderQuizQuestion();
+    } else if (route === "dictionary") {
+      audio.stopAmbience();
+      renderFullDictionary();
     } else {
       audio.stopAmbience();
     }
@@ -527,8 +533,11 @@
   const glossaryListEl = document.getElementById("glossaryList");
 
   function updateGlossaryButtonVisibility() {
-    // Intentionally excluded on the Trailer page
-    openGlossaryBtn.classList.toggle("hidden", state.route === "trailer");
+    // Intentionally excluded on the Trailer and full Dictionary pages
+    openGlossaryBtn.classList.toggle(
+      "hidden",
+      state.route === "trailer" || state.route === "dictionary"
+    );
   }
 
   function getActiveGlossaryData() {
@@ -576,6 +585,112 @@
     renderGlossary();
     glossaryModal.classList.remove("hidden");
   });
+
+  // --- Full Dictionary Page (collects every entry from window.GLOSSARY) ---
+  const fullDictGridEl = document.getElementById("fullDictGrid");
+  const dictSearchInput = document.getElementById("dictSearchInput");
+  const dictFilterBarEl = document.getElementById("dictFilterBar");
+  const dictCountBadgeEl = document.getElementById("dictCountBadge");
+  let activeDictFilter = "all";
+
+  function collectAllDictionaryEntries() {
+    const g = window.GLOSSARY || {};
+    const sections = [
+      { key: "home", label: "Home", entries: g.home?.entries || [] },
+      { key: "hub", label: "Game / Test", entries: g.hub?.entries || [] },
+      { key: "ch01", label: "Ch. 1", entries: g.game?.ch01?.entries || [] },
+      { key: "ch02", label: "Ch. 2", entries: g.game?.ch02?.entries || [] },
+      { key: "ch03", label: "Ch. 3", entries: g.game?.ch03?.entries || [] },
+      { key: "ch04", label: "Ch. 4", entries: g.game?.ch04?.entries || [] },
+      { key: "quiz", label: "Test", entries: g.quiz?.entries || [] },
+      { key: "summary", label: "Summary", entries: g.summary?.entries || [] },
+      { key: "poem", label: "Poem", entries: g.poem?.entries || [] },
+    ];
+
+    const byWord = new Map();
+    sections.forEach((sec) => {
+      sec.entries.forEach((item) => {
+        const norm = item.word.toLowerCase();
+        if (!byWord.has(norm)) {
+          byWord.set(norm, {
+            word: item.word,
+            level: item.level || "",
+            meaning: item.meaning,
+            sources: [sec.label],
+            keys: [sec.key],
+          });
+        } else {
+          const existing = byWord.get(norm);
+          if (!existing.sources.includes(sec.label)) existing.sources.push(sec.label);
+          if (!existing.keys.includes(sec.key)) existing.keys.push(sec.key);
+        }
+      });
+    });
+
+    return {
+      sections: sections.filter((s) => s.entries.length > 0),
+      entries: Array.from(byWord.values()).sort((a, b) => a.word.localeCompare(b.word)),
+    };
+  }
+
+  function renderFullDictionary() {
+    const { sections, entries } = collectAllDictionaryEntries();
+    const q = dictSearchInput.value.trim().toLowerCase();
+
+    dictFilterBarEl.innerHTML = "";
+    const allBtn = document.createElement("button");
+    allBtn.type = "button";
+    allBtn.className = `dict-filter-btn ${activeDictFilter === "all" ? "active" : ""}`;
+    allBtn.textContent = "All";
+    allBtn.addEventListener("click", () => {
+      activeDictFilter = "all";
+      renderFullDictionary();
+    });
+    dictFilterBarEl.appendChild(allBtn);
+
+    sections.forEach((sec) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `dict-filter-btn ${activeDictFilter === sec.key ? "active" : ""}`;
+      btn.textContent = sec.label;
+      btn.addEventListener("click", () => {
+        activeDictFilter = sec.key;
+        renderFullDictionary();
+      });
+      dictFilterBarEl.appendChild(btn);
+    });
+
+    const filtered = entries.filter((item) => {
+      const matchesFilter = activeDictFilter === "all" || item.keys.includes(activeDictFilter);
+      const matchesQuery =
+        !q ||
+        item.word.toLowerCase().includes(q) ||
+        item.meaning.toLowerCase().includes(q);
+      return matchesFilter && matchesQuery;
+    });
+
+    dictCountBadgeEl.textContent = `${filtered.length} words`;
+    fullDictGridEl.innerHTML = "";
+
+    if (filtered.length === 0) {
+      fullDictGridEl.innerHTML = `<div class="glossary-empty">No matching words found.</div>`;
+      return;
+    }
+
+    filtered.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "glossary-item";
+      const badge = item.level ? `<span class="glossary-level">${item.level}</span>` : "";
+      row.innerHTML = `
+        <div class="glossary-word">${item.word}${badge}</div>
+        <div class="dict-source-tag">${item.sources.join(" · ")}</div>
+        <div class="glossary-meaning">${item.meaning}</div>
+      `;
+      fullDictGridEl.appendChild(row);
+    });
+  }
+
+  dictSearchInput.addEventListener("input", renderFullDictionary);
 
   // --- Settings Modal ---
   const settingsModal = document.getElementById("settingsModal");
