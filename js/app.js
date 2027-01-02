@@ -16,6 +16,8 @@
     quizIndex: 0,
     quizScore: 0,
     quizAnswered: false,
+    summaryUnlocked: false,
+    pendingSpoilerRoute: "quiz",
   };
 
   // Initialize blank boards for all chapters
@@ -77,6 +79,10 @@
   // --- Routing ---
   function navigate(route) {
     if (!views[route]) return;
+    if (route === "summary" && !state.summaryUnlocked) {
+      openSpoilerModal("summary");
+      return;
+    }
     state.route = route;
 
     Object.entries(views).forEach(([key, el]) => {
@@ -424,6 +430,8 @@
 
   // --- Hub & Quiz Logic ---
   const spoilerModal = document.getElementById("spoilerModal");
+  const spoilerHeadingEl = document.getElementById("spoilerHeading");
+  const spoilerNoteEl = spoilerModal.querySelector(".modal-note");
   const quizProgressEl = document.getElementById("quizProgress");
   const quizScoreBadgeEl = document.getElementById("quizScoreBadge");
   const quizBodyEl = document.getElementById("quizBody");
@@ -436,14 +444,33 @@
   const quizFinalTextEl = document.getElementById("quizFinalText");
   const LETTERS = ["A", "B", "C", "D", "E"];
 
+  function openSpoilerModal(targetRoute) {
+    state.pendingSpoilerRoute = targetRoute;
+    if (targetRoute === "summary") {
+      spoilerHeadingEl.textContent = "Spoiler Warning";
+      spoilerNoteEl.innerHTML =
+        "This book summary contains <strong>major spoilers</strong> from <em>The White Ship</em>, including key events from the ending. If you have not read the book yet, consider playing the spoiler-free Game first.";
+    } else {
+      spoilerHeadingEl.textContent = "Spoiler Warning";
+      spoilerNoteEl.innerHTML =
+        "This test contains <strong>major spoilers</strong> from <em>The White Ship</em>, including key events from the ending. If you have not read the book yet, consider playing the spoiler-free Game first.";
+    }
+    spoilerModal.classList.remove("hidden");
+  }
+
   document.getElementById("chooseGameBtn").addEventListener("click", () => navigate("game"));
   document.getElementById("chooseTestBtn").addEventListener("click", () => {
-    spoilerModal.classList.remove("hidden");
+    openSpoilerModal("quiz");
   });
   document.getElementById("acceptSpoilerBtn").addEventListener("click", () => {
     spoilerModal.classList.add("hidden");
-    resetQuiz();
-    navigate("quiz");
+    if (state.pendingSpoilerRoute === "summary") {
+      state.summaryUnlocked = true;
+      navigate("summary");
+    } else {
+      resetQuiz();
+      navigate("quiz");
+    }
   });
 
   function resetQuiz() {

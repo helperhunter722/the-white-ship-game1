@@ -113,8 +113,29 @@ window.GLOSSARY = {
   // Ready-to-fill infrastructure for future companion pages
   summary: {
     title: "Summary — Mini Glossary",
-    subtitle: "Vocabulary list ready for the book summary",
-    entries: [],
+    subtitle: "Key vocabulary from the full book summary",
+    entries: [
+      { word: "lonely", level: "B1", meaning: "yalnız" },
+      { word: "imagination", level: "B1", meaning: "hayal gücü" },
+      { word: "treasured", level: "B2", meaning: "çok değer verilen, kıymetli" },
+      { word: "transform", level: "B1", meaning: "dönüştürmek, dönüşmek" },
+      { word: "sacred", level: "B2", meaning: "kutsal" },
+      { word: "clan", level: "B2", meaning: "kabile, soy, boy" },
+      { word: "outpost", level: "B2", meaning: "uzak yerleşim / ormancı karakolu" },
+      { word: "fragile", level: "B2", meaning: "kırılgan, hassas" },
+      { word: "bully", level: "B1", meaning: "zorbalık etmek, ezmek" },
+      { word: "miracle", level: "B1", meaning: "mucize" },
+      { word: "climax", level: "B2", meaning: "doruk noktası" },
+      { word: "shatter", level: "B2", meaning: "paramparça etmek, yıkmak" },
+      { word: "conscience", level: "B2", meaning: "vicdan" },
+      { word: "betrayal", level: "B2", meaning: "ihanet" },
+      { word: "endure", level: "B2", meaning: "dayanmak, katlanmak" },
+      { word: "guardian", level: "B2", meaning: "koruyucu" },
+      { word: "mercy", level: "B2", meaning: "merhamet, bağışlayıcılık" },
+      { word: "ancestral", level: "B2", meaning: "atalardan kalma" },
+      { word: "refuge", level: "B2", meaning: "sığınak" },
+      { word: "folklore", level: "B2", meaning: "halk kültürü, sözlü gelenek" },
+    ],
   },
 
   poem: {

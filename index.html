@@ -74,7 +74,7 @@
         <div class="future-grid" aria-label="Upcoming companion sections">
           <button class="future-tile" data-route="summary" type="button">
             <span class="tile-label">Summary</span>
-            <span class="tile-status">Coming Soon</span>
+            <span class="tile-status">Read Summary</span>
           </button>
           <button class="future-tile" data-route="poem" type="button">
             <span class="tile-label">Poem</span>
@@ -200,17 +200,91 @@
       </div>
     </section>
 
-    <!-- FUTURE MODULE PLACEHOLDERS -->
-    <section id="view-summary" class="view placeholder-view">
-      <div class="placeholder-card">
-        <span class="chapter-subtitle">Companion Section</span>
-        <h2>Book Summary</h2>
-        <p>
-          This section is reserved for a concise, spoiler-free English summary
-          of <em>The White Ship</em>. You can add the finished text here later
-          without changing the game engine.
-        </p>
-        <button class="btn-primary" data-route="game" type="button">Play the Game</button>
+    <!-- SUMMARY VIEW -->
+    <section id="view-summary" class="view" aria-labelledby="summaryHeading">
+      <div class="storybook summary-card">
+        <div class="storybook-top summary-top">
+          <div>
+            <span class="chapter-subtitle">Companion Section · Full Novel</span>
+            <h2 id="summaryHeading" class="summary-title">Book Summary</h2>
+          </div>
+          <div class="chapter-controls">
+            <span class="summary-spoiler-badge">Contains Spoilers</span>
+            <button class="btn-secondary" data-route="game" type="button">Play the Game</button>
+          </div>
+        </div>
+
+        <div class="summary-body">
+          <p>
+            High in the quiet mountain forests of Sarıtaş, near the wide blue waters of
+            Lake Issyk-Kul, a lonely seven-year-old boy lives with his gentle grandfather,
+            Momun. Left behind by his parents, the boy finds comfort in his imagination:
+            he talks to his treasured leather satchel, watches a distant white ship through
+            his grandfather’s binoculars, and believes his father is a sailor aboard it.
+            To reach him, the boy dreams of transforming into a fish and swimming swiftly
+            down the rushing river.
+          </p>
+          <p>
+            Grandpa Momun fills the boy’s world with the sacred legend of the Horned
+            Mother Deer, who once rescued two orphaned children beside the Enesay river
+            and guided their clan to safety. In this quiet forest outpost, however,
+            kindness is fragile. Momun’s son-in-law, Orozkul, is a bitter and cruel
+            forester who bullies the old man and respects neither tradition nor nature.
+            When wild maral deer return to the mountains, the boy greets them as a living
+            miracle—a sign that the ancient legend is true.
+          </p>
+          <p>
+            The story reaches its heartbreaking climax when Orozkul forces Momun to kill
+            one of the sacred deer, shattering the old man’s conscience and the boy’s
+            trust in the adult world. Unable to endure such betrayal, the innocent,
+            feverish boy slips quietly into the cold river to become a fish and swim
+            toward the white ship—leaving behind a world that could not protect what was
+            sacred.
+          </p>
+        </div>
+
+        <div class="summary-section">
+          <h3 class="summary-section-title">Key Characters</h3>
+          <div class="summary-grid">
+            <article class="summary-item-card">
+              <h4>The Boy</h4>
+              <p>An unnamed, sensitive child who holds onto hope, imagination, and belief in the sacred deer.</p>
+            </article>
+            <article class="summary-item-card">
+              <h4>Grandpa Momun</h4>
+              <p>A tender storyteller who loves his grandson deeply yet struggles to stand up to Orozkul.</p>
+            </article>
+            <article class="summary-item-card">
+              <h4>Uncle Orozkul</h4>
+              <p>A harsh, resentful forester whose cruelty destroys the harmony of the mountain outpost.</p>
+            </article>
+            <article class="summary-item-card">
+              <h4>Horned Mother Deer</h4>
+              <p>The mythical guardian of the clan, symbolizing sacred nature, mercy, and ancestral memory.</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="summary-section">
+          <h3 class="summary-section-title">Central Themes</h3>
+          <div class="summary-themes">
+            <span class="summary-theme-tag">Innocence vs. Cruelty</span>
+            <span class="summary-theme-tag">Sacred Nature &amp; Tradition</span>
+            <span class="summary-theme-tag">Imagination as Refuge</span>
+            <span class="summary-theme-tag">Silence &amp; Conscience</span>
+          </div>
+        </div>
+
+        <div class="summary-footer">
+          <p class="summary-note">
+            First published in 1970, Chingiz Aitmatov’s <em>The White Ship</em> blends
+            everyday realism with Kyrgyz folklore to ask how fragile goodness survives
+            in a harsh world.
+          </p>
+          <div class="summary-footer-actions">
+            <button class="btn-primary" data-route="hub" type="button">Try the Quiz or Game</button>
+          </div>
+        </div>
       </div>
     </section>
 

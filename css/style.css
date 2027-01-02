@@ -1832,3 +1832,133 @@ body {
   }
   body:has(#view-game.active) .mobile-game-tip { display: none; }
 }
+
+/* Book Summary View */
+.summary-card {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.summary-top {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.summary-title {
+  margin: 0;
+  font-size: 30px;
+}
+
+.summary-spoiler-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border: 1.5px solid var(--terracotta);
+  border-radius: 999px;
+  background: rgba(156, 76, 64, 0.1);
+  color: var(--terracotta);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.summary-body {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 16.5px;
+  line-height: 1.72;
+  color: var(--ink);
+}
+
+.summary-body p {
+  margin: 0;
+}
+
+.summary-section {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1.5px solid #d5c6ad;
+}
+
+.summary-section-title {
+  margin: 0 0 14px;
+  font-size: 17px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.summary-item-card {
+  padding: 14px 16px;
+  border: 1.6px solid #cbbba0;
+  border-radius: 12px;
+  background: #fffdf7;
+}
+
+.summary-item-card h4 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  color: var(--lake);
+}
+
+.summary-item-card p {
+  margin: 0;
+  font-size: 14.2px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.summary-themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.summary-theme-tag {
+  padding: 6px 13px;
+  border: 1.5px solid var(--sage);
+  border-radius: 999px;
+  background: rgba(85, 107, 80, 0.08);
+  color: var(--sage);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.summary-footer {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1.5px solid #d5c6ad;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.summary-note {
+  margin: 0;
+  font-size: 14.5px;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.summary-footer-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 680px) {
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+  .summary-footer-actions {
+    justify-content: flex-start;
+  }
+}
