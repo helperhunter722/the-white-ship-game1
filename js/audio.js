@@ -15,6 +15,7 @@ class AudioManager {
 
     this.currentAmbience = null;
     this.currentAmbienceId = null;
+    this.currentAmbienceSrc = null;
     this.sfxCache = new Map();
     this.failedSfx = new Set();
     this.audioCtx = null;
@@ -28,7 +29,7 @@ class AudioManager {
       if (raw) {
         const parsed = JSON.parse(raw);
         return {
-          musicVolume: typeof parsed.musicVolume === "number" ? parsed.musicVolume : 0.35,
+          musicVolume: typeof parsed.musicVolume === "number" ? parsed.musicVolume : 0.24,
           sfxVolume: typeof parsed.sfxVolume === "number" ? parsed.sfxVolume : 0.65,
           musicMuted: Boolean(parsed.musicMuted),
           sfxMuted: Boolean(parsed.sfxMuted),
@@ -37,7 +38,7 @@ class AudioManager {
     } catch (_) {
       // Ignore storage errors in restricted contexts.
     }
-    return { musicVolume: 0.35, sfxVolume: 0.65, musicMuted: false, sfxMuted: false };
+    return { musicVolume: 0.24, sfxVolume: 0.65, musicMuted: false, sfxMuted: false };
   }
 
   _saveSettings() {
@@ -124,7 +125,9 @@ class AudioManager {
 
   playAmbience(soundId) {
     if (!soundId || !this.soundMap[soundId]) return;
-    if (this.currentAmbienceId === soundId && this.currentAmbience) {
+    const src = this.soundMap[soundId];
+    if ((this.currentAmbienceId === soundId || this.currentAmbienceSrc === src) && this.currentAmbience) {
+      this.currentAmbienceId = soundId;
       this.currentAmbience.volume = this.musicMuted ? 0 : this.musicVolume;
       if (this.unlocked && !this.musicMuted && this.musicVolume > 0 && this.currentAmbience.paused) {
         this.currentAmbience.play().catch(() => {});
@@ -133,11 +136,12 @@ class AudioManager {
     }
 
     this.stopAmbience();
-    const audio = new Audio(this.soundMap[soundId]);
+    const audio = new Audio(src);
     audio.loop = true;
     audio.volume = this.musicMuted ? 0 : this.musicVolume;
     this.currentAmbience = audio;
     this.currentAmbienceId = soundId;
+    this.currentAmbienceSrc = src;
 
     if (this.unlocked && !this.musicMuted && this.musicVolume > 0) {
       audio.play().catch(() => {});
@@ -150,6 +154,7 @@ class AudioManager {
       this.currentAmbience.currentTime = 0;
       this.currentAmbience = null;
       this.currentAmbienceId = null;
+      this.currentAmbienceSrc = null;
     }
   }
 
