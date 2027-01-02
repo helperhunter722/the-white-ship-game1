@@ -1240,7 +1240,8 @@
     const chosen = themes.find((t) => t.id === themeId) || themes[0];
     document.documentElement.setAttribute("data-theme", chosen.id);
     if (chosen.background) {
-      document.documentElement.style.setProperty("--custom-theme-bg", `url("${chosen.background}")`);
+      const resolvedBg = new URL(chosen.background, window.location.href).href;
+      document.documentElement.style.setProperty("--custom-theme-bg", `url("${resolvedBg}")`);
     } else {
       document.documentElement.style.removeProperty("--custom-theme-bg");
     }
