@@ -435,10 +435,11 @@ class AudioManager {
     if (!ctx) return;
 
     const now = ctx.currentTime;
+    const jitter = 0.94 + Math.random() * 0.12;
     const osc = ctx.createOscillator();
     osc.type = "sine";
-    osc.frequency.setValueAtTime(520, now);
-    osc.frequency.exponentialRampToValueAtTime(260, now + 0.045);
+    osc.frequency.setValueAtTime(520 * jitter, now);
+    osc.frequency.exponentialRampToValueAtTime(260 * jitter, now + 0.045);
 
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, now);
@@ -449,6 +450,62 @@ class AudioManager {
     gain.connect(ctx.destination);
     osc.start(now);
     osc.stop(now + 0.06);
+  }
+
+  /**
+   * Light airy tick for top navigation links, filter pills, and theme switches.
+   */
+  playNavTick() {
+    if (this.sfxMuted || this.sfxVolume <= 0) return;
+    const ctx = this._ensureAudioCtx();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const jitter = 0.95 + Math.random() * 0.1;
+    const osc = ctx.createOscillator();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(640 * jitter, now);
+    osc.frequency.exponentialRampToValueAtTime(380 * jitter, now + 0.036);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(this.sfxVolume * 0.11, now + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.042);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.05);
+  }
+
+  /**
+   * Gentle soft pop for opening or closing modals (Settings, Glossary, Share, Spoiler).
+   */
+  playModalCue(isOpen = true) {
+    if (this.sfxMuted || this.sfxVolume <= 0) return;
+    const ctx = this._ensureAudioCtx();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    if (isOpen) {
+      osc.frequency.setValueAtTime(330, now);
+      osc.frequency.exponentialRampToValueAtTime(495, now + 0.075);
+    } else {
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.exponentialRampToValueAtTime(290, now + 0.065);
+    }
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(this.sfxVolume * 0.13, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.09);
   }
 
   /**

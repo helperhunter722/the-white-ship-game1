@@ -1644,6 +1644,34 @@
     }
   });
 
+  // Global subtle button feedback (leaves game drag-and-drop & existing custom sounds untouched)
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn || btn.disabled) return;
+
+    // Skip elements that already have dedicated sounds or belong to game drag-and-drop
+    if (
+      btn.closest(".panel-stage, .tray, .quiz-options") ||
+      btn.matches(
+        ".pres-tab-btn, .pres-note-trigger, #presPrevBtn, #presNextBtn, .pres-dot, .flip-edge, #watchEndingBtn, #closeCinematicBtn"
+      )
+    ) {
+      return;
+    }
+
+    audio.unlock();
+
+    if (btn.matches(".modal-close, [data-close-modal]")) {
+      audio.playModalCue(false);
+    } else if (btn.matches("#openGlossaryBtn, #openSettingsBtn, #openShareBtn, #chooseTestBtn")) {
+      audio.playModalCue(true);
+    } else if (btn.matches(".nav-link, .dict-nav-btn, .brand, .chapter-tab, .dict-filter-btn, .theme-option-btn")) {
+      audio.playNavTick();
+    } else {
+      audio.playUiClick();
+    }
+  });
+
   // Initial render
   syncAudioUI();
   updateGlossaryButtonVisibility();
