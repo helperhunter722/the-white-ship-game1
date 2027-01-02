@@ -17,6 +17,7 @@
     <nav class="main-nav" aria-label="Primary navigation">
       <button class="nav-link active" data-route="home" type="button">Home</button>
       <button class="nav-link" data-route="hub" type="button">Game</button>
+      <button class="nav-link" data-route="presentation" type="button">Presentation</button>
       <button class="nav-link" data-route="summary" type="button">Summary</button>
       <button class="nav-link" data-route="poem" type="button">Poem</button>
       <button class="nav-link" data-route="trailer" type="button">Trailer</button>
@@ -72,6 +73,10 @@
         </button>
 
         <div class="future-grid" aria-label="Upcoming companion sections">
+          <button class="future-tile" data-route="presentation" type="button">
+            <span class="tile-label">Presentation</span>
+            <span class="tile-status">View Slides</span>
+          </button>
           <button class="future-tile" data-route="summary" type="button">
             <span class="tile-label">Summary</span>
             <span class="tile-status">Read Summary</span>
@@ -196,6 +201,34 @@
         </p>
         <p class="mobile-game-tip">
           Tap a card, then tap a panel to place it. Tap a placed character or setting label to remove it.
+        </p>
+      </div>
+    </section>
+
+    <!-- PRESENTATION VIEW (driven by js/presentation.js) -->
+    <section id="view-presentation" class="view" aria-labelledby="presentationHeading">
+      <div class="storybook pres-shell">
+        <div class="storybook-top summary-top">
+          <div>
+            <span id="presKicker" class="chapter-subtitle">Interactive Literary Presentation</span>
+            <h2 id="presentationHeading" class="summary-title">Presentation</h2>
+          </div>
+          <div class="chapter-controls">
+            <span id="presSpoilerBadge" class="summary-spoiler-badge">Contains Spoilers</span>
+            <span id="presCounter" class="score-badge">Opening</span>
+          </div>
+        </div>
+
+        <div id="presStage" class="pres-stage" tabindex="0" aria-live="polite"></div>
+
+        <div class="pres-nav">
+          <button id="presPrevBtn" class="btn-secondary" type="button">← Previous</button>
+          <div id="presDots" class="pres-dots" role="tablist" aria-label="Slide navigation"></div>
+          <button id="presNextBtn" class="btn-primary" type="button">Next →</button>
+        </div>
+
+        <p id="presSwipeHint" class="flipbook-hint pres-hint">
+          Use arrows, swipe, or press the dots to move through the slides
         </p>
       </div>
     </section>
@@ -455,6 +488,7 @@
   <script src="js/glossary.js"></script>
   <script src="js/summary.js"></script>
   <script src="js/poem.js"></script>
+  <script src="js/presentation.js"></script>
   <script src="js/cinematic.js"></script>
   <script src="js/chapters.js"></script>
   <script src="js/quiz.js"></script>

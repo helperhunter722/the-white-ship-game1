@@ -162,4 +162,110 @@ window.GLOSSARY = {
       { word: "spirit", level: "B1", meaning: "ruh" },
     ],
   },
+
+  // Per-slide mini glossary for the Presentation section
+  presentation: {
+    intro: {
+      title: "Presentation — Opening",
+      subtitle: "Words from the opening quote",
+      entries: [
+        { word: "innocence", level: "B2", meaning: "masumiyet" },
+        { word: "conscience", level: "B2", meaning: "vicdan" },
+        { word: "sacred", level: "B2", meaning: "kutsal" },
+      ],
+    },
+    slide01: {
+      title: "Slide 1 — Mini Glossary",
+      subtitle: "The Author & The World",
+      entries: [
+        { word: "novella", level: "B2", meaning: "kısa roman, uzun öykü" },
+        { word: "highlands", level: "B1", meaning: "dağlık yüksek bölgeler" },
+        { word: "realism", level: "B2", meaning: "gerçekçilik" },
+        { word: "folklore", level: "B2", meaning: "halk kültürü, sözlü gelenek" },
+        { word: "confront", level: "B2", meaning: "yüzleşmek" },
+        { word: "censorship", level: "B2", meaning: "sansür" },
+      ],
+    },
+    slide02: {
+      title: "Slide 2 — Mini Glossary",
+      subtitle: "Sarıtaş & The Horizon",
+      entries: [
+        { word: "remote", level: "B1", meaning: "uzak, ıssız" },
+        { word: "reserve", level: "B2", meaning: "doğa koruma alanı" },
+        { word: "vast", level: "B2", meaning: "enginin, çok geniş" },
+        { word: "resentment", level: "B2", meaning: "kırgınlık, içten öfke" },
+        { word: "horizon", level: "B1", meaning: "ufuk çizgisi" },
+        { word: "contrast", level: "B1", meaning: "zıtlık oluşturmak" },
+      ],
+    },
+    slide03: {
+      title: "Slide 3 — Mini Glossary",
+      subtitle: "A Lonely Boy’s Refuge",
+      entries: [
+        { word: "abandon", level: "B2", meaning: "terk etmek" },
+        { word: "neglect", level: "B2", meaning: "ihmal, ilgisizlik" },
+        { word: "confide", level: "B2", meaning: "sırrını açmak, güvenip anlatmak" },
+        { word: "loyal", level: "B1", meaning: "sadık" },
+        { word: "dignity", level: "B2", meaning: "onur, haysiyet" },
+        { word: "current", level: "B1", meaning: "su akıntısı" },
+      ],
+    },
+    slide04: {
+      title: "Slide 4 — Mini Glossary",
+      subtitle: "The Sacred Mother Deer",
+      entries: [
+        { word: "ancestor", level: "B2", meaning: "ata" },
+        { word: "clan", level: "B2", meaning: "boy, kabile, soy" },
+        { word: "compassion", level: "B2", meaning: "şefkat, merhamet" },
+        { word: "gratitude", level: "B2", meaning: "minnettarlık, şükran" },
+        { word: "mock", level: "B2", meaning: "alay etmek" },
+        { word: "superstition", level: "B2", meaning: "batıl inanç" },
+      ],
+    },
+    slide05: {
+      title: "Slide 5 — Mini Glossary",
+      subtitle: "Orozkul & The Cost of Silence",
+      entries: [
+        { word: "tyranny", level: "B2", meaning: "zorbalık, baskıcılık" },
+        { word: "frustration", level: "B2", meaning: "hayal kırıklığı, bunalma" },
+        { word: "dominate", level: "B2", meaning: "hükmetmek, baskı kurmak" },
+        { word: "vulnerable", level: "B2", meaning: "savunmasız, kırılgan" },
+        { word: "dilemma", level: "B2", meaning: "ikilem" },
+        { word: "enable", level: "B2", meaning: "imkân vermek, önünü açmak" },
+      ],
+    },
+    slide06: {
+      title: "Slide 6 — Mini Glossary",
+      subtitle: "Betrayal & The Ending",
+      entries: [
+        { word: "proof", level: "B1", meaning: "kanıt" },
+        { word: "betray", level: "B2", meaning: "ihanet etmek" },
+        { word: "grief", level: "B2", meaning: "derin keder, yas" },
+        { word: "collapse", level: "B2", meaning: "çöküş, yıkılma" },
+        { word: "surrender", level: "B2", meaning: "teslim olmak, boyun eğmek" },
+        { word: "reject", level: "B1", meaning: "reddetmek" },
+      ],
+    },
+    slide07: {
+      title: "Slide 7 — Mini Glossary",
+      subtitle: "Themes & Lasting Truth",
+      entries: [
+        { word: "urgent", level: "B1", meaning: "acil, güncelliğini koruyan" },
+        { word: "intact", level: "B2", meaning: "bozulmamış, sağlam" },
+        { word: "intimidation", level: "B2", meaning: "gözdağı, korkutma" },
+        { word: "heritage", level: "B2", meaning: "miras, kültürel değer" },
+        { word: "endure", level: "B2", meaning: "kalıcı olmak, dayanmak" },
+        { word: "duty", level: "B1", meaning: "görev, sorumluluk" },
+      ],
+    },
+    outro: {
+      title: "Closing — Mini Glossary",
+      subtitle: "Closing reflection & trailer",
+      entries: [
+        { word: "faith", level: "B2", meaning: "inanç, güven" },
+        { word: "reflection", level: "B2", meaning: "düşünce, değerlendirme" },
+        { word: "trailer", level: "B1", meaning: "tanıtım videosu, fragman" },
+      ],
+    },
+  },
 };

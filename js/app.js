@@ -17,6 +17,8 @@
     quizScore: 0,
     quizAnswered: false,
     summaryUnlocked: false,
+    presentationUnlocked: false,
+    presentationIndex: 0,
     pendingSpoilerRoute: "quiz",
   };
 
@@ -36,6 +38,7 @@
     game: document.getElementById("view-game"),
     summary: document.getElementById("view-summary"),
     poem: document.getElementById("view-poem"),
+    presentation: document.getElementById("view-presentation"),
     trailer: document.getElementById("view-trailer"),
     dictionary: document.getElementById("view-dictionary"),
   };
@@ -83,6 +86,10 @@
       openSpoilerModal("summary");
       return;
     }
+    if (route === "presentation" && !state.presentationUnlocked) {
+      openSpoilerModal("presentation");
+      return;
+    }
     state.route = route;
 
     Object.entries(views).forEach(([key, el]) => {
@@ -109,6 +116,9 @@
     } else if (route === "summary") {
       audio.stopAmbience();
       renderSummaryBook();
+    } else if (route === "presentation") {
+      audio.stopAmbience();
+      renderPresentationSlide();
     } else if (route === "poem") {
       renderPoemCard();
       const poemMusic = window.POEM_DATA?.musicId || "poem_music";
@@ -461,6 +471,10 @@
       spoilerHeadingEl.textContent = "Spoiler Warning";
       spoilerNoteEl.innerHTML =
         "This book summary contains <strong>major spoilers</strong> from <em>The White Ship</em>, including key events from the ending. If you have not read the book yet, consider playing the spoiler-free Game first.";
+    } else if (targetRoute === "presentation") {
+      spoilerHeadingEl.textContent = "Spoiler Warning";
+      spoilerNoteEl.innerHTML =
+        "This presentation covers the full novel, including <strong>major spoilers</strong> and the ending of <em>The White Ship</em>. If you have not read the book yet, consider playing the spoiler-free Game first.";
     } else {
       spoilerHeadingEl.textContent = "Spoiler Warning";
       spoilerNoteEl.innerHTML =
@@ -478,6 +492,9 @@
     if (state.pendingSpoilerRoute === "summary") {
       state.summaryUnlocked = true;
       navigate("summary");
+    } else if (state.pendingSpoilerRoute === "presentation") {
+      state.presentationUnlocked = true;
+      navigate("presentation");
     } else {
       resetQuiz();
       navigate("quiz");
@@ -585,6 +602,11 @@
       const ch = currentChapter();
       return g.game?.[ch.id] || null;
     }
+    if (state.route === "presentation") {
+      const seq = getPresentationSequence();
+      const activeSlide = seq[state.presentationIndex];
+      return (activeSlide && g.presentation?.[activeSlide.id]) || null;
+    }
     return g[state.route] || null;
   }
 
@@ -643,6 +665,13 @@
       { key: "quiz", label: "Test", entries: g.quiz?.entries || [] },
       { key: "summary", label: "Summary", entries: g.summary?.entries || [] },
       { key: "poem", label: "Poem", entries: g.poem?.entries || [] },
+      {
+        key: "presentation",
+        label: "Presentation",
+        entries: g.presentation
+          ? Object.values(g.presentation).flatMap((s) => s.entries || [])
+          : [],
+      },
     ];
 
     const byWord = new Map();
@@ -1210,6 +1239,223 @@
         e.preventDefault();
         flipPoemCard();
       }
+    });
+  }
+
+  // --- Presentation View (interactive slides driven by js/presentation.js) ---
+  const presKickerEl = document.getElementById("presKicker");
+  const presHeadingEl = document.getElementById("presentationHeading");
+  const presSpoilerBadgeEl = document.getElementById("presSpoilerBadge");
+  const presCounterEl = document.getElementById("presCounter");
+  const presStageEl = document.getElementById("presStage");
+  const presPrevBtn = document.getElementById("presPrevBtn");
+  const presNextBtn = document.getElementById("presNextBtn");
+  const presDotsEl = document.getElementById("presDots");
+  const presSwipeHintEl = document.getElementById("presSwipeHint");
+  let presDragStartX = null;
+
+  function getPresentationSequence() {
+    const p = window.PRESENTATION_DATA;
+    if (!p) return [];
+    const seq = [];
+    if (p.intro) seq.push(p.intro);
+    (p.slides || []).forEach((s) => seq.push(s));
+    if (p.outro) seq.push(p.outro);
+    return seq;
+  }
+
+  function renderPresentationSlide() {
+    const data = window.PRESENTATION_DATA;
+    if (!data || !presStageEl) return;
+
+    const seq = getPresentationSequence();
+    if (seq.length === 0) return;
+
+    const mainCount = (data.slides || []).length;
+    state.presentationIndex = Math.max(0, Math.min(state.presentationIndex, seq.length - 1));
+    const item = seq[state.presentationIndex];
+
+    presKickerEl.textContent = data.kicker || "Interactive Literary Presentation";
+    presHeadingEl.textContent = data.title || "Presentation";
+    presSpoilerBadgeEl.textContent = data.spoilerBadge || "Contains Spoilers";
+    presSwipeHintEl.textContent = data.swipeHint || "";
+
+    if (item.type === "intro") {
+      presCounterEl.textContent = "Opening";
+      const bgUrl = item.background ? new URL(item.background, window.location.href).href : "";
+      presStageEl.innerHTML = `
+        <article class="pres-hero" style="background-image: url('${bgUrl}')">
+          <div class="pres-hero-inner">
+            ${item.eyebrow ? `<div class="pres-hero-eyebrow">${item.eyebrow}</div>` : ""}
+            <h3 class="pres-hero-title">${item.title || ""}</h3>
+            ${item.quote ? `<p class="pres-hero-quote">${item.quote}</p>` : ""}
+            ${item.subtitle ? `<p class="pres-hero-sub">${item.subtitle}</p>` : ""}
+            <button class="btn-primary" id="presBeginBtn" type="button">${item.ctaLabel || "Begin Presentation →"}</button>
+          </div>
+        </article>
+      `;
+      const beginBtn = document.getElementById("presBeginBtn");
+      if (beginBtn) {
+        beginBtn.addEventListener("click", () => goToPresentationSlide(1));
+      }
+    } else if (item.type === "outro") {
+      presCounterEl.textContent = "Closing";
+      const bgUrl = item.background ? new URL(item.background, window.location.href).href : "";
+      const tr = item.trailer || {};
+      let trailerContent = "";
+      if (tr.localSrc) {
+        trailerContent = `<video controls preload="metadata" src="${tr.localSrc}"></video>`;
+      } else if (tr.embedUrl) {
+        trailerContent = `<iframe src="${tr.embedUrl}" title="Book Trailer" allowfullscreen loading="lazy"></iframe>`;
+      } else {
+        trailerContent = `<p>${tr.placeholderText || "Trailer video slot ready."}</p>`;
+      }
+      const actionsHtml = (item.actions || [])
+        .map((a) => `<button class="btn-${a.style || "secondary"}" data-pres-route="${a.route}" type="button">${a.label}</button>`)
+        .join("");
+
+      presStageEl.innerHTML = `
+        <article class="pres-hero" style="background-image: url('${bgUrl}')">
+          <div class="pres-hero-inner">
+            ${item.eyebrow ? `<div class="pres-hero-eyebrow">${item.eyebrow}</div>` : ""}
+            ${item.quote ? `<p class="pres-hero-quote">${item.quote}</p>` : ""}
+            ${item.thankYou ? `<div class="pres-thank-you">${item.thankYou}</div>` : ""}
+            <div class="pres-trailer-box">
+              <h4>${tr.heading || "Book Trailer"}</h4>
+              ${trailerContent}
+            </div>
+            <div class="pres-hero-actions">${actionsHtml}</div>
+          </div>
+        </article>
+      `;
+      presStageEl.querySelectorAll("[data-pres-route]").forEach((btn) => {
+        btn.addEventListener("click", () => navigate(btn.dataset.presRoute));
+      });
+    } else {
+      presCounterEl.textContent = `${item.number} / ${mainCount}`;
+      const parasHtml = (item.paragraphs || []).map((p) => `<p>${p}</p>`).join("");
+      let interactiveHtml = "";
+
+      if (item.interactive?.tabs?.length) {
+        const tabs = item.interactive.tabs;
+        const btns = tabs
+          .map(
+            (t, idx) =>
+              `<button class="pres-tab-btn ${idx === 0 ? "active" : ""}" data-tab-idx="${idx}" type="button">${t.label}</button>`
+          )
+          .join("");
+        interactiveHtml = `
+          <div class="pres-interactive">
+            <div class="pres-tab-row" role="tablist">${btns}</div>
+            <div class="pres-tab-panel" id="presTabPanel">
+              <h4>${tabs[0].heading}</h4>
+              <p>${tabs[0].text}</p>
+            </div>
+          </div>
+        `;
+      } else if (item.interactive?.notes?.length) {
+        const notes = item.interactive.notes
+          .map(
+            (n, idx) => `
+            <div class="pres-note-item ${idx === 0 ? "open" : ""}">
+              <button class="pres-note-trigger" type="button" aria-expanded="${idx === 0 ? "true" : "false"}">${n.label}</button>
+              <div class="pres-note-body">${n.text}</div>
+            </div>
+          `
+          )
+          .join("");
+        interactiveHtml = `<div class="pres-interactive"><div class="pres-notes">${notes}</div></div>`;
+      }
+
+      presStageEl.innerHTML = `
+        <article class="pres-slide">
+          <div class="pres-media">
+            <img src="${item.image}" alt="${item.imageAlt || item.title}" />
+          </div>
+          <div class="pres-content">
+            <div>
+              ${item.eyebrow ? `<div class="pres-eyebrow">${item.eyebrow}</div>` : ""}
+              <h3 class="pres-slide-title">${item.title}</h3>
+              <div class="pres-paragraphs">${parasHtml}</div>
+            </div>
+            ${interactiveHtml}
+          </div>
+        </article>
+      `;
+
+      // Bind interactive tabs
+      if (item.interactive?.tabs?.length) {
+        const tabs = item.interactive.tabs;
+        const panelEl = document.getElementById("presTabPanel");
+        presStageEl.querySelectorAll(".pres-tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.tabIdx);
+            presStageEl.querySelectorAll(".pres-tab-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            panelEl.innerHTML = `<h4>${tabs[idx].heading}</h4><p>${tabs[idx].text}</p>`;
+          });
+        });
+      }
+
+      // Bind expandable notes
+      presStageEl.querySelectorAll(".pres-note-trigger").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const wrap = btn.closest(".pres-note-item");
+          const isOpen = wrap.classList.toggle("open");
+          btn.setAttribute("aria-expanded", String(isOpen));
+        });
+      });
+    }
+
+    // Progress dots (bookends styled distinctly from numbered content slides)
+    presDotsEl.innerHTML = "";
+    seq.forEach((s, idx) => {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      const isBookend = s.type === "intro" || s.type === "outro";
+      dot.className = `pres-dot ${isBookend ? "is-bookend" : ""} ${idx === state.presentationIndex ? "active" : ""}`;
+      dot.setAttribute("aria-label", s.type === "intro" ? "Opening slide" : s.type === "outro" ? "Closing slide" : `Slide ${s.number}`);
+      dot.addEventListener("click", () => goToPresentationSlide(idx));
+      presDotsEl.appendChild(dot);
+    });
+
+    presPrevBtn.disabled = state.presentationIndex <= 0;
+    presNextBtn.disabled = state.presentationIndex >= seq.length - 1;
+  }
+
+  function goToPresentationSlide(index) {
+    const seq = getPresentationSequence();
+    if (seq.length === 0) return;
+    const clamped = Math.max(0, Math.min(index, seq.length - 1));
+    if (clamped === state.presentationIndex) return;
+    state.presentationIndex = clamped;
+    renderPresentationSlide();
+  }
+
+  if (presPrevBtn && presNextBtn && presStageEl) {
+    presPrevBtn.addEventListener("click", () => goToPresentationSlide(state.presentationIndex - 1));
+    presNextBtn.addEventListener("click", () => goToPresentationSlide(state.presentationIndex + 1));
+
+    presStageEl.addEventListener("keydown", (e) => {
+      if (state.route !== "presentation") return;
+      if (e.key === "ArrowRight") goToPresentationSlide(state.presentationIndex + 1);
+      if (e.key === "ArrowLeft") goToPresentationSlide(state.presentationIndex - 1);
+    });
+
+    presStageEl.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button, video, iframe")) return;
+      presDragStartX = e.clientX;
+    });
+    presStageEl.addEventListener("pointerup", (e) => {
+      if (presDragStartX === null) return;
+      const dx = e.clientX - presDragStartX;
+      presDragStartX = null;
+      if (Math.abs(dx) > 55) {
+        goToPresentationSlide(state.presentationIndex + (dx < 0 ? 1 : -1));
+      }
+    });
+    presStageEl.addEventListener("pointercancel", () => {
+      presDragStartX = null;
     });
   }
 
