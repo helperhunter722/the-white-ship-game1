@@ -130,19 +130,21 @@ window.ASSETS = {
   },
 
   sounds: {
-    ch01_ambience: "assets/sounds/ch01_courtyard_ambience_loop.wav",
+    // Background music / ambience temporarily disabled (old WAV drafts moved to AI/trash).
+    // When you add your own MP3/WAV to assets/sounds/, just set the paths below.
+    ch01_ambience: "",
     ch01_schoolbag: "assets/sounds/ch01_leather_schoolbag_pickup.wav",
     ch01_orozkul: "assets/sounds/ch01_orozkul_discouragement.wav",
 
-    ch02_ambience: "assets/sounds/ch02_peak_ambience_loop.wav",
+    ch02_ambience: "",
     ch02_wind: "assets/sounds/ch02_mountain_wind.wav",
     ch02_ship_reveal: "assets/sounds/ch02_binoculars_ship_reveal.wav",
 
-    ch03_ambience: "assets/sounds/ch03_water_ambience_loop.wav",
+    ch03_ambience: "",
     ch03_pool: "assets/sounds/ch03_stone_pool_water.wav",
     ch03_fish_dream: "assets/sounds/ch03_fish_dream_transition.wav",
 
-    ch04_ambience: "assets/sounds/ch04_forest_ambience_loop.wav",
+    ch04_ambience: "",
     ch04_legend_begins: "assets/sounds/ch04_legend_begins.wav",
     ch04_deer_appears: "assets/sounds/ch04_mother_deer_appears.wav",
     ch04_lakeshore: "assets/sounds/ch04_children_reach_lakeshore.wav",
