@@ -1390,6 +1390,8 @@
         presStageEl.querySelectorAll(".pres-tab-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
             const idx = Number(btn.dataset.tabIdx);
+            audio.unlock();
+            audio.playUiClick();
             presStageEl.querySelectorAll(".pres-tab-btn").forEach((b) => b.classList.remove("active"));
             btn.classList.add("active");
             panelEl.innerHTML = `<h4>${tabs[idx].heading}</h4><p>${tabs[idx].text}</p>`;
@@ -1400,6 +1402,8 @@
       // Bind expandable notes
       presStageEl.querySelectorAll(".pres-note-trigger").forEach((btn) => {
         btn.addEventListener("click", () => {
+          audio.unlock();
+          audio.playUiClick();
           const wrap = btn.closest(".pres-note-item");
           const isOpen = wrap.classList.toggle("open");
           btn.setAttribute("aria-expanded", String(isOpen));
@@ -1428,6 +1432,8 @@
     if (seq.length === 0) return;
     const clamped = Math.max(0, Math.min(index, seq.length - 1));
     if (clamped === state.presentationIndex) return;
+    audio.unlock();
+    audio.playSlideTurn();
     state.presentationIndex = clamped;
     renderPresentationSlide();
   }

@@ -418,6 +418,95 @@ class AudioManager {
       knockOsc.stop(now + 0.38);
     }
   }
+
+  /**
+   * Soft, tactile UI click for interactive presentation tabs and note accordions.
+   */
+  playUiClick(soundId = "ui_click") {
+    if (this.sfxMuted || this.sfxVolume <= 0) return;
+
+    const src = soundId && this.soundMap ? this.soundMap[soundId] : null;
+    if (src && !this.failedSfx.has(soundId)) {
+      this.playSfx(soundId);
+      return;
+    }
+
+    const ctx = this._ensureAudioCtx();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(260, now + 0.045);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(this.sfxVolume * 0.16, now + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.06);
+  }
+
+  /**
+   * Light, crisp slide transition cue for Presentation Next / Previous / dots.
+   */
+  playSlideTurn(soundId = "slide_turn") {
+    if (this.sfxMuted || this.sfxVolume <= 0) return;
+
+    const src = soundId && this.soundMap ? this.soundMap[soundId] : null;
+    if (src && !this.failedSfx.has(soundId)) {
+      this.playSfx(soundId);
+      return;
+    }
+
+    const ctx = this._ensureAudioCtx();
+    if (!ctx || !this.paperNoiseBuffer) return;
+
+    const now = ctx.currentTime;
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(this.sfxVolume * 0.28, now);
+    master.connect(ctx.destination);
+
+    // Subtle soft air swipe
+    const srcBuf = ctx.createBufferSource();
+    srcBuf.buffer = this.paperNoiseBuffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.Q.setValueAtTime(1.4, now);
+    filter.frequency.setValueAtTime(900, now);
+    filter.frequency.exponentialRampToValueAtTime(1850, now + 0.11);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(0.55, now + 0.03);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+
+    srcBuf.connect(filter);
+    filter.connect(env);
+    env.connect(master);
+    srcBuf.start(now, 0.03, 0.18);
+
+    // Delicate wooden tick at onset
+    const osc = ctx.createOscillator();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(340, now);
+    osc.frequency.exponentialRampToValueAtTime(160, now + 0.04);
+
+    const tickGain = ctx.createGain();
+    tickGain.gain.setValueAtTime(0.0001, now);
+    tickGain.gain.linearRampToValueAtTime(0.28, now + 0.005);
+    tickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+
+    osc.connect(tickGain);
+    tickGain.connect(master);
+    osc.start(now);
+    osc.stop(now + 0.05);
+  }
 }
 
 window.AudioManager = AudioManager;
