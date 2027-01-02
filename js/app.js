@@ -737,10 +737,27 @@
   const flipEdgeNextBtn = document.getElementById("flipEdgeNext");
 
   const singlePageQuery = window.matchMedia("(max-width: 780px)");
+  let summaryCoverClosed = true;
   let summaryPageIndex = 0;
   let summaryFlipping = false;
   let dragStartX = null;
   let dragDeltaX = 0;
+
+  function buildCoverMarkup(cover) {
+    if (!cover) return "";
+    return `
+      <article class="book-cover" role="button" tabindex="0" aria-label="Open book cover">
+        <div class="book-cover-eyebrow">${cover.eyebrow || ""}</div>
+        <div class="book-cover-center">
+          <div class="book-cover-emblem" aria-hidden="true">${cover.emblem || "◈"}</div>
+          <h3 class="book-cover-title">${cover.title || "Book Summary"}</h3>
+          <div class="book-cover-subtitle">${cover.subtitle || ""}</div>
+          ${cover.note ? `<p class="book-cover-note">${cover.note}</p>` : ""}
+        </div>
+        <div class="book-cover-prompt">${cover.prompt || "Swipe or tap to open →"}</div>
+      </article>
+    `;
+  }
 
   function isSingleBookMode() {
     return singlePageQuery.matches;
@@ -824,6 +841,29 @@
     summaryKickerEl.textContent = book.kicker || "Companion Section";
     summaryHeadingEl.textContent = book.title || "Book Summary";
     summarySpoilerBadgeEl.textContent = book.badge || "Contains Spoilers";
+
+    if (summaryCoverClosed && book.cover) {
+      flipbookPagesEl.classList.add("is-cover");
+      flipbookPagesEl.innerHTML = buildCoverMarkup(book.cover);
+      summarySwipeHintEl.textContent = book.cover.prompt || "Swipe or tap to open →";
+      summaryPageCounterEl.textContent = "Cover";
+      flipEdgePrevBtn.disabled = true;
+      flipEdgeNextBtn.disabled = false;
+
+      const coverEl = flipbookPagesEl.querySelector(".book-cover");
+      if (coverEl) {
+        coverEl.addEventListener("click", () => openSummaryCover());
+        coverEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openSummaryCover();
+          }
+        });
+      }
+      return;
+    }
+
+    flipbookPagesEl.classList.remove("is-cover");
     summarySwipeHintEl.textContent = book.swipeHint || "Swipe or click the page edges to turn";
 
     if (!single && summaryPageIndex % 2 !== 0) {
@@ -846,17 +886,100 @@
     }
 
     bindBookCtaButtons(flipbookPagesEl);
-    flipEdgePrevBtn.disabled = summaryPageIndex <= 0;
+    flipEdgePrevBtn.disabled = !book.cover && summaryPageIndex <= 0;
     flipEdgeNextBtn.disabled = summaryPageIndex >= bookMaxIndex(total);
+  }
+
+  function openSummaryCover() {
+    const book = window.SUMMARY_BOOK;
+    if (!book || !book.cover || !summaryCoverClosed || summaryFlipping) return;
+    summaryFlipping = true;
+
+    const pages = book.pages || [];
+    const total = pages.length;
+    const single = isSingleBookMode();
+
+    // Heavier hardcover open sound fired simultaneously with the flip
+    audio.unlock();
+    audio.playCoverTurn(book.cover.soundId || "cover_open", false);
+
+    // Prepare pages underneath while the cover swings open
+    flipbookPagesEl.classList.remove("is-cover");
+    if (single) {
+      flipbookPagesEl.innerHTML = buildBookPageMarkup(pages[0], 1, total);
+    } else {
+      flipbookPagesEl.innerHTML =
+        buildBookPageMarkup(pages[0], 1, total, "book-page-left") +
+        buildBookPageMarkup(pages[1], 2, total, "book-page-right");
+    }
+
+    flipSheetEl.className = "flip-sheet is-cover-sheet";
+    flipFrontEl.innerHTML = buildCoverMarkup(book.cover);
+    flipBackEl.innerHTML = `<article class="book-page book-page-blank" aria-hidden="true"></article>`;
+    flipSheetEl.style.transform = "translateX(-50%) rotateY(0deg)";
+    flipSheetEl.classList.remove("hidden");
+    void flipSheetEl.offsetWidth;
+    flipSheetEl.classList.add("animating");
+    flipSheetEl.style.transform = "translateX(-50%) rotateY(-165deg)";
+
+    setTimeout(() => {
+      summaryCoverClosed = false;
+      summaryPageIndex = 0;
+      flipSheetEl.classList.add("hidden");
+      flipSheetEl.classList.remove("animating");
+      flipSheetEl.style.transform = "";
+      renderSummaryBook();
+      summaryFlipping = false;
+    }, 620);
+  }
+
+  function closeSummaryCover() {
+    const book = window.SUMMARY_BOOK;
+    if (!book || !book.cover || summaryCoverClosed || summaryFlipping) return;
+    summaryFlipping = true;
+
+    // Heavier hardcover close sound fired simultaneously with the flip
+    audio.unlock();
+    audio.playCoverTurn(book.cover.soundId || "cover_open", true);
+
+    flipSheetEl.className = "flip-sheet is-cover-sheet";
+    flipFrontEl.innerHTML = buildCoverMarkup(book.cover);
+    flipBackEl.innerHTML = `<article class="book-page book-page-blank" aria-hidden="true"></article>`;
+    flipSheetEl.style.transform = "translateX(-50%) rotateY(-165deg)";
+    flipSheetEl.classList.remove("hidden");
+    void flipSheetEl.offsetWidth;
+    flipSheetEl.classList.add("animating");
+    flipSheetEl.style.transform = "translateX(-50%) rotateY(0deg)";
+
+    setTimeout(() => {
+      summaryCoverClosed = true;
+      summaryPageIndex = 0;
+      flipSheetEl.classList.add("hidden");
+      flipSheetEl.classList.remove("animating");
+      flipSheetEl.style.transform = "";
+      renderSummaryBook();
+      summaryFlipping = false;
+    }, 620);
   }
 
   function flipSummaryBook(direction) {
     const book = window.SUMMARY_BOOK;
     if (!book || summaryFlipping) return;
+
+    if (summaryCoverClosed && book.cover) {
+      if (direction > 0) openSummaryCover();
+      return;
+    }
+
     const pages = book.pages || [];
     const total = pages.length;
     const step = bookStepSize();
     const targetIndex = summaryPageIndex + direction * step;
+
+    if (direction < 0 && summaryPageIndex <= 0 && book.cover) {
+      closeSummaryCover();
+      return;
+    }
 
     if (targetIndex < 0 || targetIndex > bookMaxIndex(total)) return;
 

@@ -17,6 +17,19 @@ window.SUMMARY_BOOK = {
   pageTurnSoundId: "page_turn",
   swipeHint: "Swipe or click the page edges to turn",
 
+  // Editable hardcover shown before page 1
+  cover: {
+    eyebrow: "Chingiz Aitmatov",
+    title: "The White Ship",
+    subtitle: "Full Book Summary",
+    emblem: "◈",
+    note: "A story of Issyk-Kul, innocence, and the sacred Horned Mother Deer.",
+    prompt: "Swipe or tap to open →",
+    // Optional audio file key in window.ASSETS.sounds.
+    // Falls back to a deeper Web Audio hardcover thump/open sound.
+    soundId: "cover_open",
+  },
+
   pages: [
     {
       label: "Page 1 · Setting",

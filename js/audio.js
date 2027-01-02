@@ -258,6 +258,109 @@ class AudioManager {
 
     src2.start(now + 0.21, 0.04, 0.18);
   }
+
+  /**
+   * Deeper, heavier hardcover open/close sound ("tok" feel).
+   * Uses a real audio file if soundMap[soundId] exists and loads cleanly;
+   * otherwise synthesizes a low hardcover thump + spine creak + soft brush.
+   */
+  playCoverTurn(soundId = "cover_open", isClosing = false) {
+    if (this.sfxMuted || this.sfxVolume <= 0) return;
+
+    const src = soundId && this.soundMap ? this.soundMap[soundId] : null;
+    if (src && !this.failedSfx.has(soundId)) {
+      let audio = this.sfxCache.get(soundId);
+      if (!audio) {
+        audio = new Audio(src);
+        audio.preload = "auto";
+        audio.addEventListener("error", () => {
+          this.failedSfx.add(soundId);
+        });
+        this.sfxCache.set(soundId, audio);
+      }
+      try {
+        audio.currentTime = 0;
+        audio.volume = this.sfxVolume;
+        const p = audio.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {
+            this.failedSfx.add(soundId);
+            this._synthCoverTurn(isClosing);
+          });
+        }
+        return;
+      } catch (_) {
+        this.failedSfx.add(soundId);
+      }
+    }
+
+    this._synthCoverTurn(isClosing);
+  }
+
+  _synthCoverTurn(isClosing = false) {
+    const ctx = this._ensureAudioCtx();
+    if (!ctx || !this.paperNoiseBuffer) return;
+
+    const now = ctx.currentTime;
+    const masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(this.sfxVolume * 0.68, now);
+    masterGain.connect(ctx.destination);
+
+    // 1. Low, warm hardcover body thump ("tok")
+    const osc = ctx.createOscillator();
+    osc.type = "triangle";
+    const startFreq = isClosing ? 132 : 108;
+    const endFreq = isClosing ? 52 : 46;
+    osc.frequency.setValueAtTime(startFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(endFreq, now + (isClosing ? 0.14 : 0.19));
+
+    const thumpGain = ctx.createGain();
+    thumpGain.gain.setValueAtTime(0.0001, now);
+    thumpGain.gain.linearRampToValueAtTime(isClosing ? 0.72 : 0.56, now + 0.015);
+    thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + (isClosing ? 0.20 : 0.25));
+
+    osc.connect(thumpGain);
+    thumpGain.connect(masterGain);
+    osc.start(now);
+    osc.stop(now + 0.26);
+
+    // 2. Heavy cloth-board brush / spine creak
+    const noise = ctx.createBufferSource();
+    noise.buffer = this.paperNoiseBuffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(isClosing ? 520 : 680, now);
+    filter.frequency.exponentialRampToValueAtTime(isClosing ? 320 : 420, now + 0.34);
+
+    const brushGain = ctx.createGain();
+    brushGain.gain.setValueAtTime(0.0001, now);
+    brushGain.gain.linearRampToValueAtTime(0.45, now + 0.045);
+    brushGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+
+    noise.connect(filter);
+    filter.connect(brushGain);
+    brushGain.connect(masterGain);
+    noise.start(now, 0.02, 0.38);
+
+    // 3. Soft settling knock at the end when closing
+    if (isClosing) {
+      const knockOsc = ctx.createOscillator();
+      knockOsc.type = "sine";
+      knockOsc.frequency.setValueAtTime(92, now + 0.24);
+      knockOsc.frequency.exponentialRampToValueAtTime(42, now + 0.34);
+
+      const knockGain = ctx.createGain();
+      knockGain.gain.setValueAtTime(0.0001, now + 0.23);
+      knockGain.gain.linearRampToValueAtTime(0.48, now + 0.25);
+      knockGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+
+      knockOsc.connect(knockGain);
+      knockGain.connect(masterGain);
+      knockOsc.start(now + 0.23);
+      knockOsc.stop(now + 0.38);
+    }
+  }
 }
 
 window.AudioManager = AudioManager;
