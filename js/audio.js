@@ -16,6 +16,9 @@ class AudioManager {
     this.currentAmbience = null;
     this.currentAmbienceId = null;
     this.sfxCache = new Map();
+    this.failedSfx = new Set();
+    this.audioCtx = null;
+    this.paperNoiseBuffer = null;
     this.unlocked = false;
   }
 
@@ -55,9 +58,39 @@ class AudioManager {
 
   unlock() {
     this.unlocked = true;
+    this._ensureAudioCtx();
     if (this.currentAmbience && this.currentAmbience.paused && !this.musicMuted && this.musicVolume > 0) {
       this.currentAmbience.play().catch(() => {});
     }
+  }
+
+  _ensureAudioCtx() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!this.audioCtx) {
+      try {
+        this.audioCtx = new AudioCtx();
+      } catch (_) {
+        return null;
+      }
+    }
+    if (this.audioCtx.state === "suspended") {
+      this.audioCtx.resume().catch(() => {});
+    }
+    if (!this.paperNoiseBuffer && this.audioCtx) {
+      const len = Math.floor(this.audioCtx.sampleRate * 0.45);
+      const buf = this.audioCtx.createBuffer(1, len, this.audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        // Light pink-ish smoothing so it sounds like dry paper instead of harsh static
+        data[i] = (lastOut + 0.35 * white) / 1.35;
+        lastOut = data[i];
+      }
+      this.paperNoiseBuffer = buf;
+    }
+    return this.audioCtx;
   }
 
   setMusicVolume(value) {
@@ -134,6 +167,96 @@ class AudioManager {
     } catch (_) {
       // Ignore playback race conditions.
     }
+  }
+
+  /**
+   * Zero-latency page turn sound.
+   * Uses a real audio file if soundMap[soundId] exists and loads cleanly;
+   * otherwise synthesizes a soft, realistic two-stage paper rustle via Web Audio.
+   */
+  playPageTurn(soundId = "page_turn") {
+    if (this.sfxMuted || this.sfxVolume <= 0) return;
+
+    const src = soundId && this.soundMap ? this.soundMap[soundId] : null;
+    if (src && !this.failedSfx.has(soundId)) {
+      let audio = this.sfxCache.get(soundId);
+      if (!audio) {
+        audio = new Audio(src);
+        audio.preload = "auto";
+        audio.addEventListener("error", () => {
+          this.failedSfx.add(soundId);
+        });
+        this.sfxCache.set(soundId, audio);
+      }
+      try {
+        audio.currentTime = 0;
+        audio.volume = this.sfxVolume;
+        const p = audio.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {
+            this.failedSfx.add(soundId);
+            this._synthPaperTurn();
+          });
+        }
+        return;
+      } catch (_) {
+        this.failedSfx.add(soundId);
+      }
+    }
+
+    this._synthPaperTurn();
+  }
+
+  _synthPaperTurn() {
+    const ctx = this._ensureAudioCtx();
+    if (!ctx || !this.paperNoiseBuffer) return;
+
+    const now = ctx.currentTime;
+    const masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(this.sfxVolume * 0.48, now);
+    masterGain.connect(ctx.destination);
+
+    // Phase 1: Soft page lift & brush across the air
+    const src1 = ctx.createBufferSource();
+    src1.buffer = this.paperNoiseBuffer;
+
+    const filter1 = ctx.createBiquadFilter();
+    filter1.type = "bandpass";
+    filter1.Q.setValueAtTime(1.15, now);
+    filter1.frequency.setValueAtTime(1050, now);
+    filter1.frequency.exponentialRampToValueAtTime(2450, now + 0.14);
+    filter1.frequency.exponentialRampToValueAtTime(1150, now + 0.30);
+
+    const env1 = ctx.createGain();
+    env1.gain.setValueAtTime(0.0001, now);
+    env1.gain.linearRampToValueAtTime(0.85, now + 0.055);
+    env1.gain.exponentialRampToValueAtTime(0.28, now + 0.18);
+    env1.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+
+    src1.connect(filter1);
+    filter1.connect(env1);
+    env1.connect(masterGain);
+
+    src1.start(now, Math.random() * 0.08, 0.36);
+
+    // Phase 2: Subtle paper settle tap at the end of the turn
+    const src2 = ctx.createBufferSource();
+    src2.buffer = this.paperNoiseBuffer;
+
+    const filter2 = ctx.createBiquadFilter();
+    filter2.type = "lowpass";
+    filter2.frequency.setValueAtTime(920, now + 0.22);
+
+    const env2 = ctx.createGain();
+    env2.gain.setValueAtTime(0.0001, now + 0.21);
+    env2.gain.linearRampToValueAtTime(0.22, now + 0.24);
+    env2.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+
+    src2.connect(filter2);
+    filter2.connect(env2);
+    env2.connect(masterGain);
+
+    src2.start(now + 0.21, 0.04, 0.18);
   }
 }
 

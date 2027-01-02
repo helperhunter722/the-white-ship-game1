@@ -106,6 +106,9 @@
     } else if (route === "dictionary") {
       audio.stopAmbience();
       renderFullDictionary();
+    } else if (route === "summary") {
+      audio.stopAmbience();
+      renderSummaryBook();
     } else {
       audio.stopAmbience();
     }
@@ -718,6 +721,249 @@
   }
 
   dictSearchInput.addEventListener("input", renderFullDictionary);
+
+  // --- Summary CSS 3D Flipbook (driven by js/summary.js) ---
+  const summaryKickerEl = document.getElementById("summaryKicker");
+  const summaryHeadingEl = document.getElementById("summaryHeading");
+  const summarySpoilerBadgeEl = document.getElementById("summarySpoilerBadge");
+  const summarySwipeHintEl = document.getElementById("summarySwipeHint");
+  const summaryPageCounterEl = document.getElementById("summaryPageCounter");
+  const summaryFlipbookEl = document.getElementById("summaryFlipbook");
+  const flipbookPagesEl = document.getElementById("flipbookPages");
+  const flipSheetEl = document.getElementById("flipSheet");
+  const flipFrontEl = document.getElementById("flipFront");
+  const flipBackEl = document.getElementById("flipBack");
+  const flipEdgePrevBtn = document.getElementById("flipEdgePrev");
+  const flipEdgeNextBtn = document.getElementById("flipEdgeNext");
+
+  const singlePageQuery = window.matchMedia("(max-width: 780px)");
+  let summaryPageIndex = 0;
+  let summaryFlipping = false;
+  let dragStartX = null;
+  let dragDeltaX = 0;
+
+  function isSingleBookMode() {
+    return singlePageQuery.matches;
+  }
+
+  function bookStepSize() {
+    return isSingleBookMode() ? 1 : 2;
+  }
+
+  function bookMaxIndex(total) {
+    if (total <= 0) return 0;
+    const step = bookStepSize();
+    return step === 1 ? total - 1 : Math.floor((total - 1) / 2) * 2;
+  }
+
+  function buildBookPageMarkup(page, pageNum, total, sideClass = "") {
+    if (!page) {
+      return `<article class="book-page book-page-blank ${sideClass}" aria-hidden="true"></article>`;
+    }
+
+    if (page.type === "overview") {
+      const charsHtml = (page.characters || [])
+        .map(
+          (c) => `<div class="book-char-card"><h4>${c.name}</h4><p>${c.role}</p></div>`
+        )
+        .join("");
+      const themesHtml = (page.themes || [])
+        .map((t) => `<span class="book-theme-tag">${t}</span>`)
+        .join("");
+      const ctaHtml = page.ctaLabel
+        ? `<button class="btn-primary book-cta-btn" data-book-route="${page.ctaRoute || "hub"}" type="button">${page.ctaLabel}</button>`
+        : "";
+      return `
+        <article class="book-page ${sideClass}">
+          <div>
+            ${page.label ? `<div class="book-page-label">${page.label}</div>` : ""}
+            <h3 class="book-page-heading">${page.heading || ""}</h3>
+            <div class="book-char-grid">${charsHtml}</div>
+            <div class="book-themes">${themesHtml}</div>
+            ${page.footnote ? `<p class="book-footnote">${page.footnote}</p>` : ""}
+            ${ctaHtml}
+          </div>
+          <div class="book-page-footer">${pageNum} / ${total}</div>
+        </article>
+      `;
+    }
+
+    const parasHtml = (page.paragraphs || []).map((p) => `<p>${p}</p>`).join("");
+    const quoteHtml = page.quote ? `<blockquote class="book-page-quote">${page.quote}</blockquote>` : "";
+
+    return `
+      <article class="book-page ${sideClass}">
+        <div>
+          ${page.label ? `<div class="book-page-label">${page.label}</div>` : ""}
+          <h3 class="book-page-heading">${page.heading || ""}</h3>
+          <div class="book-page-body">${parasHtml}</div>
+          ${quoteHtml}
+        </div>
+        <div class="book-page-footer">${pageNum} / ${total}</div>
+      </article>
+    `;
+  }
+
+  function bindBookCtaButtons(container) {
+    container.querySelectorAll("[data-book-route]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        navigate(btn.dataset.bookRoute);
+      });
+    });
+  }
+
+  function renderSummaryBook() {
+    const book = window.SUMMARY_BOOK;
+    if (!book || !summaryFlipbookEl) return;
+
+    const pages = book.pages || [];
+    const total = pages.length;
+    const single = isSingleBookMode();
+
+    summaryKickerEl.textContent = book.kicker || "Companion Section";
+    summaryHeadingEl.textContent = book.title || "Book Summary";
+    summarySpoilerBadgeEl.textContent = book.badge || "Contains Spoilers";
+    summarySwipeHintEl.textContent = book.swipeHint || "Swipe or click the page edges to turn";
+
+    if (!single && summaryPageIndex % 2 !== 0) {
+      summaryPageIndex -= 1;
+    }
+    summaryPageIndex = Math.max(0, Math.min(summaryPageIndex, bookMaxIndex(total)));
+
+    if (single) {
+      flipbookPagesEl.innerHTML = buildBookPageMarkup(pages[summaryPageIndex], summaryPageIndex + 1, total);
+      summaryPageCounterEl.textContent = `${summaryPageIndex + 1} / ${total}`;
+    } else {
+      const left = buildBookPageMarkup(pages[summaryPageIndex], summaryPageIndex + 1, total, "book-page-left");
+      const right = buildBookPageMarkup(pages[summaryPageIndex + 1], summaryPageIndex + 2, total, "book-page-right");
+      flipbookPagesEl.innerHTML = left + right;
+      const endNum = Math.min(summaryPageIndex + 2, total);
+      summaryPageCounterEl.textContent =
+        endNum > summaryPageIndex + 1
+          ? `${summaryPageIndex + 1}–${endNum} / ${total}`
+          : `${summaryPageIndex + 1} / ${total}`;
+    }
+
+    bindBookCtaButtons(flipbookPagesEl);
+    flipEdgePrevBtn.disabled = summaryPageIndex <= 0;
+    flipEdgeNextBtn.disabled = summaryPageIndex >= bookMaxIndex(total);
+  }
+
+  function flipSummaryBook(direction) {
+    const book = window.SUMMARY_BOOK;
+    if (!book || summaryFlipping) return;
+    const pages = book.pages || [];
+    const total = pages.length;
+    const step = bookStepSize();
+    const targetIndex = summaryPageIndex + direction * step;
+
+    if (targetIndex < 0 || targetIndex > bookMaxIndex(total)) return;
+
+    summaryFlipping = true;
+    const single = isSingleBookMode();
+
+    // Trigger page-turn sound at the exact moment the flip begins (zero delay)
+    audio.unlock();
+    audio.playPageTurn(book.pageTurnSoundId || "page_turn");
+
+    // Configure floating 3D sheet faces
+    flipSheetEl.className = "flip-sheet";
+    if (single) {
+      flipSheetEl.classList.add("is-single");
+      flipFrontEl.innerHTML = buildBookPageMarkup(pages[summaryPageIndex], summaryPageIndex + 1, total);
+      flipBackEl.innerHTML = buildBookPageMarkup(pages[targetIndex], targetIndex + 1, total);
+      flipSheetEl.style.transform = direction > 0 ? "rotateY(0deg)" : "rotateY(-180deg)";
+    } else if (direction > 0) {
+      flipSheetEl.classList.add("from-right");
+      flipFrontEl.innerHTML = buildBookPageMarkup(pages[summaryPageIndex + 1], summaryPageIndex + 2, total, "book-page-right");
+      flipBackEl.innerHTML = buildBookPageMarkup(pages[targetIndex], targetIndex + 1, total, "book-page-left");
+      flipSheetEl.style.transform = "rotateY(0deg)";
+      // Reveal next right page underneath while the sheet turns over
+      flipbookPagesEl.innerHTML =
+        buildBookPageMarkup(pages[summaryPageIndex], summaryPageIndex + 1, total, "book-page-left") +
+        buildBookPageMarkup(pages[targetIndex + 1], targetIndex + 2, total, "book-page-right");
+    } else {
+      flipSheetEl.classList.add("from-left");
+      flipFrontEl.innerHTML = buildBookPageMarkup(pages[summaryPageIndex], summaryPageIndex + 1, total, "book-page-left");
+      flipBackEl.innerHTML = buildBookPageMarkup(pages[targetIndex + 1], targetIndex + 2, total, "book-page-right");
+      flipSheetEl.style.transform = "rotateY(0deg)";
+      // Reveal previous left page underneath while the sheet flips back
+      flipbookPagesEl.innerHTML =
+        buildBookPageMarkup(pages[targetIndex], targetIndex + 1, total, "book-page-left") +
+        buildBookPageMarkup(pages[summaryPageIndex + 1], summaryPageIndex + 2, total, "book-page-right");
+    }
+
+    flipSheetEl.classList.remove("hidden");
+    void flipSheetEl.offsetWidth;
+    flipSheetEl.classList.add("animating");
+
+    if (single) {
+      flipSheetEl.style.transform = direction > 0 ? "rotateY(-180deg)" : "rotateY(0deg)";
+    } else {
+      flipSheetEl.style.transform = direction > 0 ? "rotateY(-180deg)" : "rotateY(180deg)";
+    }
+
+    setTimeout(() => {
+      summaryPageIndex = targetIndex;
+      flipSheetEl.classList.add("hidden");
+      flipSheetEl.classList.remove("animating");
+      flipSheetEl.style.transform = "";
+      renderSummaryBook();
+      summaryFlipping = false;
+    }, 560);
+  }
+
+  if (summaryFlipbookEl) {
+    flipEdgePrevBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      flipSummaryBook(-1);
+    });
+    flipEdgeNextBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      flipSummaryBook(1);
+    });
+
+    summaryFlipbookEl.addEventListener("keydown", (e) => {
+      if (state.route !== "summary") return;
+      if (e.key === "ArrowRight") flipSummaryBook(1);
+      if (e.key === "ArrowLeft") flipSummaryBook(-1);
+    });
+
+    // Touch swipe & mouse drag gesture
+    summaryFlipbookEl.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button")) return;
+      if (summaryFlipping) return;
+      dragStartX = e.clientX;
+      dragDeltaX = 0;
+    });
+
+    summaryFlipbookEl.addEventListener("pointermove", (e) => {
+      if (dragStartX === null || summaryFlipping) return;
+      dragDeltaX = e.clientX - dragStartX;
+      const tilt = Math.max(-10, Math.min(10, dragDeltaX / 18));
+      flipbookPagesEl.style.transform = `perspective(1800px) rotateY(${tilt}deg)`;
+    });
+
+    const endDrag = () => {
+      if (dragStartX === null) return;
+      flipbookPagesEl.style.transform = "";
+      const dx = dragDeltaX;
+      dragStartX = null;
+      dragDeltaX = 0;
+      if (Math.abs(dx) > 48) {
+        flipSummaryBook(dx < 0 ? 1 : -1);
+      }
+    };
+
+    summaryFlipbookEl.addEventListener("pointerup", endDrag);
+    summaryFlipbookEl.addEventListener("pointercancel", endDrag);
+    summaryFlipbookEl.addEventListener("pointerleave", endDrag);
+
+    singlePageQuery.addEventListener?.("change", () => {
+      if (state.route === "summary") renderSummaryBook();
+    });
+  }
 
   // --- Settings Modal ---
   const settingsModal = document.getElementById("settingsModal");
