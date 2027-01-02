@@ -2707,7 +2707,7 @@ html[data-theme="issyk_kul"] .glossary-item {
   border: 1.8px solid rgba(45, 35, 27, 0.24);
   background: var(--paper-light);
   box-shadow: 0 16px 34px rgba(45, 35, 27, 0.16);
-  min-height: 490px;
+  height: 560px;
   display: flex;
   outline: none;
   touch-action: pan-y;
@@ -2717,7 +2717,7 @@ html[data-theme="issyk_kul"] .glossary-item {
 .pres-hero {
   position: relative;
   width: 100%;
-  min-height: 490px;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2838,12 +2838,12 @@ html[data-theme="issyk_kul"] .glossary-item {
   width: 100%;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  min-height: 490px;
+  height: 100%;
 }
 
 .pres-media {
   position: relative;
-  min-height: 300px;
+  height: 100%;
   background: #1c2830;
   overflow: hidden;
 }
@@ -2861,6 +2861,9 @@ html[data-theme="issyk_kul"] .glossary-item {
   flex-direction: column;
   justify-content: space-between;
   gap: 16px;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
   background: var(--paper-light);
   color: var(--ink);
 }
@@ -3078,18 +3081,26 @@ html[data-theme="issyk_kul"] .pres-content {
 }
 
 @media (max-width: 820px) {
+  .pres-stage {
+    height: auto;
+    min-height: 520px;
+  }
   .pres-slide {
     grid-template-columns: 1fr;
+    height: auto;
   }
   .pres-media {
     aspect-ratio: 16 / 9;
+    height: auto;
     min-height: 200px;
   }
   .pres-content {
+    height: auto;
     padding: 22px 20px;
   }
   .pres-hero {
-    min-height: 440px;
+    height: auto;
+    min-height: 480px;
     padding: 36px 22px;
   }
   .pres-slide-title {

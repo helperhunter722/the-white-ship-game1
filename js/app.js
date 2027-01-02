@@ -1324,7 +1324,7 @@
               <h4>${tr.heading || "Book Trailer"}</h4>
               ${trailerContent}
             </div>
-            <div class="pres-hero-actions">${actionsHtml}</div>
+            ${actionsHtml ? `<div class="pres-hero-actions">${actionsHtml}</div>` : ""}
           </div>
         </article>
       `;

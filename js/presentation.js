@@ -243,10 +243,6 @@ window.PRESENTATION_DATA = {
       // Set either localSrc (e.g. "assets/video/trailer.mp4") OR embedUrl (e.g. "https://www.youtube.com/embed/VIDEO_ID")
       localSrc: "",
       embedUrl: ""
-    },
-    actions: [
-      { label: "Play the Game", route: "game", style: "secondary" },
-      { label: "Take the Quiz", route: "hub", style: "primary" }
-    ]
+    }
   }
 };
