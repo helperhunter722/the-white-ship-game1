@@ -316,17 +316,17 @@
   <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
     <div class="modal">
       <div class="modal-header">
-        <h2 id="settingsHeading">Audio Settings</h2>
+        <h2 id="settingsHeading">Settings</h2>
         <button class="modal-close" data-close-modal="settingsModal" type="button" aria-label="Close settings">×</button>
       </div>
 
       <div class="setting-row">
         <div class="setting-meta">
           <label for="musicVolume">Music / Ambience</label>
-          <span id="musicVolumeValue">35%</span>
+          <span id="musicVolumeValue">24%</span>
         </div>
         <div class="setting-controls">
-          <input id="musicVolume" type="range" min="0" max="100" value="35" />
+          <input id="musicVolume" type="range" min="0" max="100" value="24" />
           <label class="mute-toggle">
             <input id="musicMute" type="checkbox" />
             Mute
@@ -348,9 +348,30 @@
         </div>
       </div>
 
+      <div class="setting-row">
+        <div class="setting-meta">
+          <label for="voiceVolume">Speaking Voice</label>
+          <span id="voiceVolumeValue">85%</span>
+        </div>
+        <div class="setting-controls">
+          <input id="voiceVolume" type="range" min="0" max="100" value="85" />
+          <label class="mute-toggle">
+            <input id="voiceMute" type="checkbox" />
+            Mute
+          </label>
+        </div>
+      </div>
+
+      <div class="setting-row theme-setting-row">
+        <div class="setting-meta">
+          <span>Theme</span>
+          <span id="themeActiveLabel">Parchment</span>
+        </div>
+        <div id="themeSelector" class="theme-selector" role="group" aria-label="Select visual theme"></div>
+      </div>
+
       <p class="modal-note">
-        All chapter ambience loops and story sound effects load from <code>assets/sounds/</code>
-        and can be replaced anytime.
+        Speaking Voice is ready for future poem/summary narrations. Themes can be customized in <code>js/themes.js</code>.
       </p>
     </div>
   </div>
@@ -429,6 +450,7 @@
     </div>
   </div>
   <script src="js/assets.js"></script>
+  <script src="js/themes.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/glossary.js"></script>
   <script src="js/summary.js"></script>

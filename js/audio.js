@@ -10,12 +10,15 @@ class AudioManager {
     const saved = this._loadSettings();
     this.musicVolume = saved.musicVolume;
     this.sfxVolume = saved.sfxVolume;
+    this.voiceVolume = saved.voiceVolume;
     this.musicMuted = saved.musicMuted;
     this.sfxMuted = saved.sfxMuted;
+    this.voiceMuted = saved.voiceMuted;
 
     this.currentAmbience = null;
     this.currentAmbienceId = null;
     this.currentAmbienceSrc = null;
+    this.currentVoice = null;
     this.sfxCache = new Map();
     this.failedSfx = new Set();
     this.audioCtx = null;
@@ -31,14 +34,23 @@ class AudioManager {
         return {
           musicVolume: typeof parsed.musicVolume === "number" ? parsed.musicVolume : 0.24,
           sfxVolume: typeof parsed.sfxVolume === "number" ? parsed.sfxVolume : 0.65,
+          voiceVolume: typeof parsed.voiceVolume === "number" ? parsed.voiceVolume : 0.85,
           musicMuted: Boolean(parsed.musicMuted),
           sfxMuted: Boolean(parsed.sfxMuted),
+          voiceMuted: Boolean(parsed.voiceMuted),
         };
       }
     } catch (_) {
       // Ignore storage errors in restricted contexts.
     }
-    return { musicVolume: 0.24, sfxVolume: 0.65, musicMuted: false, sfxMuted: false };
+    return {
+      musicVolume: 0.24,
+      sfxVolume: 0.65,
+      voiceVolume: 0.85,
+      musicMuted: false,
+      sfxMuted: false,
+      voiceMuted: false,
+    };
   }
 
   _saveSettings() {
@@ -48,8 +60,10 @@ class AudioManager {
         JSON.stringify({
           musicVolume: this.musicVolume,
           sfxVolume: this.sfxVolume,
+          voiceVolume: this.voiceVolume,
           musicMuted: this.musicMuted,
           sfxMuted: this.sfxMuted,
+          voiceMuted: this.voiceMuted,
         })
       );
     } catch (_) {
@@ -121,6 +135,44 @@ class AudioManager {
   setSfxMuted(muted) {
     this.sfxMuted = Boolean(muted);
     this._saveSettings();
+  }
+
+  setVoiceVolume(value) {
+    this.voiceVolume = Math.max(0, Math.min(1, value));
+    if (this.currentVoice) {
+      this.currentVoice.volume = this.voiceMuted ? 0 : this.voiceVolume;
+    }
+    this._saveSettings();
+  }
+
+  setVoiceMuted(muted) {
+    this.voiceMuted = Boolean(muted);
+    if (this.currentVoice) {
+      this.currentVoice.volume = this.voiceMuted ? 0 : this.voiceVolume;
+    }
+    this._saveSettings();
+  }
+
+  /**
+   * Ready-to-use narration / speaking voice playback helper for future recordings.
+   */
+  playVoice(soundId) {
+    this.stopVoice();
+    if (this.voiceMuted || this.voiceVolume <= 0 || !soundId || !this.soundMap[soundId]) return;
+    const voice = new Audio(this.soundMap[soundId]);
+    voice.volume = this.voiceVolume;
+    this.currentVoice = voice;
+    if (this.unlocked) {
+      voice.play().catch(() => {});
+    }
+  }
+
+  stopVoice() {
+    if (this.currentVoice) {
+      this.currentVoice.pause();
+      this.currentVoice.currentTime = 0;
+      this.currentVoice = null;
+    }
   }
 
   playAmbience(soundId) {

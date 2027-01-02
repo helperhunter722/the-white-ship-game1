@@ -2501,3 +2501,195 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Theme Selector in Settings */
+.theme-setting-row {
+  border-top: 1px solid rgba(95, 79, 63, 0.2);
+  padding-top: 14px;
+}
+
+.theme-selector {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.theme-option-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 9px 8px;
+  border: 1.8px solid #bba98c;
+  border-radius: 10px;
+  background: var(--paper-light);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.14s, border-color 0.16s, background 0.16s;
+}
+
+.theme-option-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--lake);
+}
+
+.theme-option-btn.active {
+  border-color: var(--lake);
+  background: var(--lake-soft);
+  color: var(--ink);
+}
+
+.theme-swatch {
+  width: 26px;
+  height: 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.22);
+}
+
+.theme-swatch-parchment {
+  background: linear-gradient(90deg, #f4ebd9 50%, #4a6f82 50%);
+}
+
+.theme-swatch-dark {
+  background: linear-gradient(90deg, #1b2228 50%, #7da7bc 50%);
+}
+
+.theme-swatch-issyk_kul {
+  background: linear-gradient(90deg, #c9dde8 33%, #4e7488 66%, #48614e 100%);
+}
+
+/* DARK THEME (Night Lake) */
+html[data-theme="dark"] {
+  --paper: #171d22;
+  --paper-light: #202830;
+  --paper-deep: #2a343d;
+  --ink: #ebe4d5;
+  --ink-soft: #b8b0a1;
+  --lake: #83b0c7;
+  --lake-soft: #263944;
+  --sage: #8fb088;
+  --terracotta: #d47b6e;
+  --brass: #d5b46e;
+  --shadow: rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] body {
+  background-color: #14191e;
+  background-image:
+    radial-gradient(circle at 16% 18%, rgba(125, 167, 188, 0.14), transparent 42%),
+    radial-gradient(circle at 86% 80%, rgba(213, 180, 110, 0.08), transparent 42%);
+}
+
+html[data-theme="dark"] .site-header {
+  background: rgba(23, 29, 34, 0.94);
+  border-bottom-color: #3a4650;
+}
+
+html[data-theme="dark"] .storybook,
+html[data-theme="dark"] .cover-card,
+html[data-theme="dark"] .modal,
+html[data-theme="dark"] .placeholder-card {
+  background: #202830;
+  border-color: #3a4650;
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .mode-card,
+html[data-theme="dark"] .future-tile,
+html[data-theme="dark"] .quiz-option,
+html[data-theme="dark"] .dict-search,
+html[data-theme="dark"] .glossary-item {
+  background: #1a2127;
+  border-color: #3e4b56;
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .dict-filter-btn {
+  background: #1a2127;
+  border-color: #4b5a66;
+  color: var(--ink-soft);
+}
+
+html[data-theme="dark"] .dict-filter-btn.active {
+  background: var(--lake);
+  border-color: var(--lake);
+  color: #10161b;
+}
+
+html[data-theme="dark"] .icon-btn,
+html[data-theme="dark"] .btn-secondary {
+  background: #253039;
+  border-color: #4a5965;
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .theme-option-btn {
+  background: #1a2127;
+  border-color: #465562;
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .theme-option-btn.active {
+  background: #263944;
+  border-color: var(--lake);
+}
+
+html[data-theme="dark"] .modal-note,
+html[data-theme="dark"] .glossary-subtitle {
+  color: var(--ink-soft);
+}
+
+/* ISSYK-KUL CUSTOM ILLUSTRATED THEME */
+html[data-theme="issyk_kul"] {
+  --paper: #dde9ef;
+  --paper-light: #f6f9fb;
+  --paper-deep: #d4e3eb;
+  --ink: #223038;
+  --ink-soft: #4e6370;
+  --lake: #3d6b82;
+  --lake-soft: #d2e6f0;
+  --sage: #48614e;
+  --terracotta: #9c4c40;
+  --brass: #b59352;
+  --shadow: rgba(29, 50, 62, 0.16);
+}
+
+html[data-theme="issyk_kul"] body {
+  background-color: #c9dde8;
+  background-image: var(--custom-theme-bg, url("../assets/backgrounds/theme_issyk_kul.svg"));
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+html[data-theme="issyk_kul"] .site-header {
+  background: rgba(244, 249, 251, 0.88);
+  border-bottom-color: #3d6b82;
+}
+
+html[data-theme="issyk_kul"] .storybook,
+html[data-theme="issyk_kul"] .cover-card,
+html[data-theme="issyk_kul"] .modal,
+html[data-theme="issyk_kul"] .placeholder-card {
+  background: rgba(250, 252, 253, 0.92);
+  backdrop-filter: blur(8px);
+  border-color: #5b7e91;
+}
+
+html[data-theme="issyk_kul"] .future-tile,
+html[data-theme="issyk_kul"] .mode-card,
+html[data-theme="issyk_kul"] .quiz-option,
+html[data-theme="issyk_kul"] .glossary-item {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: #88a4b3;
+}
+
+@media (max-width: 520px) {
+  .theme-selector {
+    grid-template-columns: 1fr;
+  }
+}

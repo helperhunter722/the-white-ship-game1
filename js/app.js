@@ -1222,6 +1222,70 @@
   const sfxVolumeInput = document.getElementById("sfxVolume");
   const sfxVolumeValue = document.getElementById("sfxVolumeValue");
   const sfxMuteInput = document.getElementById("sfxMute");
+  const voiceVolumeInput = document.getElementById("voiceVolume");
+  const voiceVolumeValue = document.getElementById("voiceVolumeValue");
+  const voiceMuteInput = document.getElementById("voiceMute");
+  const themeSelectorEl = document.getElementById("themeSelector");
+  const themeActiveLabelEl = document.getElementById("themeActiveLabel");
+  const THEME_STORAGE_KEY = "whiteShipTheme_v1";
+
+  function getThemes() {
+    return Array.isArray(window.THEMES) && window.THEMES.length > 0
+      ? window.THEMES
+      : [{ id: "parchment", label: "Parchment" }];
+  }
+
+  function applyTheme(themeId) {
+    const themes = getThemes();
+    const chosen = themes.find((t) => t.id === themeId) || themes[0];
+    document.documentElement.setAttribute("data-theme", chosen.id);
+    if (chosen.background) {
+      document.documentElement.style.setProperty("--custom-theme-bg", `url("${chosen.background}")`);
+    } else {
+      document.documentElement.style.removeProperty("--custom-theme-bg");
+    }
+    if (themeActiveLabelEl) themeActiveLabelEl.textContent = chosen.label;
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, chosen.id);
+    } catch (_) {
+      // Ignore storage errors.
+    }
+    if (themeSelectorEl) {
+      themeSelectorEl.querySelectorAll(".theme-option-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.themeId === chosen.id);
+      });
+    }
+  }
+
+  function renderThemeSelector() {
+    if (!themeSelectorEl) return;
+    const themes = getThemes();
+    const savedId = (() => {
+      try {
+        return localStorage.getItem(THEME_STORAGE_KEY);
+      } catch (_) {
+        return null;
+      }
+    })();
+    const activeId = themes.some((t) => t.id === savedId) ? savedId : themes[0].id;
+
+    themeSelectorEl.innerHTML = "";
+    themes.forEach((t) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `theme-option-btn ${t.id === activeId ? "active" : ""}`;
+      btn.dataset.themeId = t.id;
+      btn.title = t.description || t.label;
+      btn.innerHTML = `
+        <span class="theme-swatch theme-swatch-${t.id}" aria-hidden="true"></span>
+        <span>${t.label}</span>
+      `;
+      btn.addEventListener("click", () => applyTheme(t.id));
+      themeSelectorEl.appendChild(btn);
+    });
+
+    applyTheme(activeId);
+  }
 
   function syncAudioUI() {
     musicVolumeInput.value = Math.round(audio.musicVolume * 100);
@@ -1231,6 +1295,12 @@
     sfxVolumeInput.value = Math.round(audio.sfxVolume * 100);
     sfxVolumeValue.textContent = `${Math.round(audio.sfxVolume * 100)}%`;
     sfxMuteInput.checked = audio.sfxMuted;
+
+    if (voiceVolumeInput) {
+      voiceVolumeInput.value = Math.round(audio.voiceVolume * 100);
+      voiceVolumeValue.textContent = `${Math.round(audio.voiceVolume * 100)}%`;
+      voiceMuteInput.checked = audio.voiceMuted;
+    }
   }
 
   musicVolumeInput.addEventListener("input", () => {
@@ -1252,6 +1322,22 @@
   sfxMuteInput.addEventListener("change", () => {
     audio.setSfxMuted(sfxMuteInput.checked);
   });
+
+  if (voiceVolumeInput) {
+    voiceVolumeInput.addEventListener("input", () => {
+      const val = Number(voiceVolumeInput.value) / 100;
+      audio.setVoiceVolume(val);
+      voiceVolumeValue.textContent = `${voiceVolumeInput.value}%`;
+    });
+  }
+
+  if (voiceMuteInput) {
+    voiceMuteInput.addEventListener("change", () => {
+      audio.setVoiceMuted(voiceMuteInput.checked);
+    });
+  }
+
+  renderThemeSelector();
 
   document.getElementById("openSettingsBtn").addEventListener("click", () => {
     syncAudioUI();

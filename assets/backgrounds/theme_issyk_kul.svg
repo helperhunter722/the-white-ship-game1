@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c9dde8"/>
+      <stop offset="48%" stop-color="#e4eef2"/>
+      <stop offset="100%" stop-color="#f3ead9"/>
+    </linearGradient>
+    <linearGradient id="mtFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8da7b5"/>
+      <stop offset="100%" stop-color="#b8ccd6"/>
+    </linearGradient>
+    <linearGradient id="mtMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5d7f8f"/>
+      <stop offset="100%" stop-color="#8aa8b5"/>
+    </linearGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6c94a8"/>
+      <stop offset="60%" stop-color="#4e7488"/>
+      <stop offset="100%" stop-color="#3a5969"/>
+    </linearGradient>
+    <linearGradient id="pine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#48614e"/>
+      <stop offset="100%" stop-color="#2e4235"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft illustrated sky -->
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <circle cx="1180" cy="210" r="88" fill="#fff8e6" opacity="0.72"/>
+  <circle cx="1180" cy="210" r="145" fill="#fff8e6" opacity="0.22"/>
+
+  <!-- Far misty mountains (Sarıtaş) -->
+  <path d="M0,510 L160,360 L340,445 L560,295 L790,435 L980,320 L1210,430 L1420,315 L1600,420 L1600,620 L0,620 Z" fill="url(#mtFar)" opacity="0.78"/>
+  <!-- Soft snow caps -->
+  <path d="M560,295 L615,340 L578,336 L552,356 L516,334 Z" fill="#f9f7f2" opacity="0.65"/>
+  <path d="M980,320 L1028,358 L992,352 L968,368 L940,350 Z" fill="#f9f7f2" opacity="0.58"/>
+  <path d="M1420,315 L1466,356 L1432,350 L1406,366 L1382,348 Z" fill="#f9f7f2" opacity="0.6"/>
+
+  <!-- Mid-ground ridges -->
+  <path d="M0,545 L220,425 L450,515 L690,415 L910,510 L1160,440 L1380,505 L1600,435 L1600,640 L0,640 Z" fill="url(#mtMid)" opacity="0.82"/>
+
+  <!-- Lake Issyk-Kul -->
+  <rect x="0" y="560" width="1600" height="340" fill="url(#lake)"/>
+  <!-- Calm horizon reflections -->
+  <g fill="#f6efe0" opacity="0.22">
+    <rect x="1080" y="592" width="190" height="4" rx="2"/>
+    <rect x="1115" y="612" width="130" height="3" rx="1.5"/>
+    <rect x="1140" y="630" width="84" height="2.5" rx="1.2"/>
+    <rect x="240" y="610" width="150" height="3" rx="1.5"/>
+    <rect x="580" y="648" width="210" height="3" rx="1.5"/>
+    <rect x="820" y="690" width="160" height="3" rx="1.5"/>
+  </g>
+
+  <!-- Distant White Ship silhouette -->
+  <g transform="translate(1030,536)" opacity="0.92">
+    <path d="M0,22 L86,22 L76,32 L8,32 Z" fill="#fbf8f1"/>
+    <rect x="18" y="10" width="46" height="12" rx="2" fill="#f2ede2"/>
+    <rect x="26" y="3" width="12" height="7" rx="1" fill="#d9c6a0"/>
+    <rect x="44" y="0" width="8" height="10" rx="1" fill="#6f5a44"/>
+    <line x1="0" y1="33" x2="88" y2="33" stroke="#e9f2f7" stroke-width="1.5" opacity="0.6"/>
+  </g>
+
+  <!-- Gentle foreground pine silhouettes -->
+  <g fill="url(#pine)" opacity="0.58">
+    <path d="M-20,900 L-20,690 L45,765 L75,650 L135,775 L175,695 L255,830 L340,900 Z"/>
+    <path d="M1280,900 L1365,805 L1420,695 L1475,785 L1535,645 L1620,760 L1620,900 Z"/>
+  </g>
+
+  <!-- Subtle misty veil so UI cards stay crisp and readable -->
+  <rect width="1600" height="900" fill="#eef4f7" opacity="0.22"/>
+</svg>
