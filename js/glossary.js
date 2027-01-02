@@ -140,7 +140,26 @@ window.GLOSSARY = {
 
   poem: {
     title: "Poem — Mini Glossary",
-    subtitle: "Vocabulary list ready for the original poem",
-    entries: [],
+    subtitle: "Key vocabulary from the original poem",
+    entries: [
+      { word: "whispered", level: "B1", meaning: "fısıldanmış, kısık sesli" },
+      { word: "trace", level: "B2", meaning: "izini sürmek, parmakla takip etmek" },
+      { word: "ripple", level: "C1", meaning: "küçük su dalgası / hare" },
+      { word: "drift", level: "B2", meaning: "sürüklenmek, yavaşça süzülmek" },
+      { word: "slender", level: "C1", meaning: "ince, narin" },
+      { word: "hull", level: "C2", meaning: "gemi gövdesi" },
+      { word: "antler", level: "C1", meaning: "geyik boynuzu" },
+      { word: "grace", level: "B2", meaning: "zarafet, lütuf" },
+      { word: "shield", level: "B2", meaning: "korumak, siper olmak" },
+      { word: "gale", level: "C1", meaning: "sert rüzgâr, fırtına" },
+      { word: "tranquil", level: "C1", meaning: "sakin, huzurlu" },
+      { word: "mend", level: "B2", meaning: "onarmak, düzeltmek" },
+      { word: "blend", level: "B2", meaning: "karışmak, bütünleşmek" },
+      { word: "drown", level: "B2", meaning: "boğulmak, bastırmak" },
+      { word: "carve", level: "B2", meaning: "oymak, kazımak" },
+      { word: "unbroken", level: "B2", meaning: "kırılmamış, kesintisiz" },
+      { word: "flame", level: "B1", meaning: "alev, ışık" },
+      { word: "spirit", level: "B1", meaning: "ruh" },
+    ],
   },
 };

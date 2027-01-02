@@ -78,7 +78,7 @@
           </button>
           <button class="future-tile" data-route="poem" type="button">
             <span class="tile-label">Poem</span>
-            <span class="tile-status">Coming Soon</span>
+            <span class="tile-status">Read Poem</span>
           </button>
           <button class="future-tile" data-route="trailer" type="button">
             <span class="tile-label">Trailer</span>
@@ -233,15 +233,32 @@
       </div>
     </section>
 
-    <section id="view-poem" class="view placeholder-view">
-      <div class="placeholder-card">
-        <span class="chapter-subtitle">Companion Section</span>
-        <h2>Original Poem</h2>
-        <p>
-          Reserved for an English literary poem inspired by the boy, Issyk-Kul,
-          and the legend of the Horned Mother Deer.
-        </p>
-        <button class="btn-primary" data-route="game" type="button">Play the Game</button>
+    <!-- POEM VIEW (3D rotatable paper card driven by js/poem.js) -->
+    <section id="view-poem" class="view" aria-labelledby="poemHeading">
+      <div class="storybook poem-shell">
+        <div class="storybook-top summary-top">
+          <div>
+            <span id="poemKicker" class="chapter-subtitle">Companion Section · Original Verse</span>
+            <h2 id="poemHeading" class="summary-title">Poem</h2>
+          </div>
+          <div class="chapter-controls">
+            <button class="btn-secondary" data-route="game" type="button">Play the Game</button>
+          </div>
+        </div>
+
+        <p id="poemSubtitle" class="poem-subtitle"></p>
+
+        <div class="poem-stage">
+          <div id="poemCard3D" class="poem-card-3d" tabindex="0" role="button" aria-pressed="false" aria-label="Turn poem paper over">
+            <article id="poemFrontFace" class="poem-face poem-front"></article>
+            <article id="poemBackFace" class="poem-face poem-back"></article>
+          </div>
+        </div>
+
+        <div class="poem-meta">
+          <span id="poemFlipHint" class="flipbook-hint">Swipe or tap the paper to turn it over</span>
+          <span id="poemSideBadge" class="score-badge">Front</span>
+        </div>
       </div>
     </section>
 
@@ -415,6 +432,7 @@
   <script src="js/audio.js"></script>
   <script src="js/glossary.js"></script>
   <script src="js/summary.js"></script>
+  <script src="js/poem.js"></script>
   <script src="js/cinematic.js"></script>
   <script src="js/chapters.js"></script>
   <script src="js/quiz.js"></script>

@@ -109,6 +109,14 @@
     } else if (route === "summary") {
       audio.stopAmbience();
       renderSummaryBook();
+    } else if (route === "poem") {
+      renderPoemCard();
+      const poemMusic = window.POEM_DATA?.musicId || "poem_music";
+      if (window.ASSETS?.sounds?.[poemMusic]) {
+        audio.playAmbience(poemMusic);
+      } else {
+        audio.stopAmbience();
+      }
     } else {
       audio.stopAmbience();
     }
@@ -1085,6 +1093,123 @@
 
     singlePageQuery.addEventListener?.("change", () => {
       if (state.route === "summary") renderSummaryBook();
+    });
+  }
+
+  // --- Poem 3D Rotatable Paper Sheet (driven by js/poem.js) ---
+  const poemKickerEl = document.getElementById("poemKicker");
+  const poemHeadingEl = document.getElementById("poemHeading");
+  const poemSubtitleEl = document.getElementById("poemSubtitle");
+  const poemCard3DEl = document.getElementById("poemCard3D");
+  const poemFrontFaceEl = document.getElementById("poemFrontFace");
+  const poemBackFaceEl = document.getElementById("poemBackFace");
+  const poemFlipHintEl = document.getElementById("poemFlipHint");
+  const poemSideBadgeEl = document.getElementById("poemSideBadge");
+
+  let poemFlipped = false;
+  let poemDragStartX = null;
+  let poemDragDeltaX = 0;
+  let poemDidDrag = false;
+
+  function renderPoemCard() {
+    const data = window.POEM_DATA;
+    if (!data || !poemCard3DEl) return;
+
+    poemKickerEl.textContent = data.kicker || "Companion Section";
+    poemHeadingEl.textContent = data.heading || "Poem";
+    poemSubtitleEl.textContent = data.subtitle || "";
+    poemFlipHintEl.textContent = data.flipHint || "Swipe or tap the paper to turn it over";
+
+    const front = data.front || {};
+    const stanzasHtml = (front.stanzas || [])
+      .map((lines) => `<p class="poem-stanza">${lines.join("<br />")}</p>`)
+      .join("");
+
+    poemFrontFaceEl.innerHTML = `
+      <div>
+        ${front.eyebrow ? `<div class="poem-eyebrow">${front.eyebrow}</div>` : ""}
+        <h3 class="poem-paper-title">${front.title || ""}</h3>
+        <div class="poem-divider" aria-hidden="true"></div>
+        <div class="poem-stanzas">${stanzasHtml}</div>
+      </div>
+      ${front.footer ? `<div class="poem-paper-footer">${front.footer}</div>` : ""}
+    `;
+
+    const back = data.back || {};
+    const backParasHtml = (back.paragraphs || []).map((p) => `<p>${p}</p>`).join("");
+
+    poemBackFaceEl.innerHTML = `
+      <div>
+        ${back.eyebrow ? `<div class="poem-eyebrow">${back.eyebrow}</div>` : ""}
+        <h3 class="poem-paper-title">${back.title || ""}</h3>
+        <div class="poem-divider" aria-hidden="true"></div>
+        <div class="poem-back-body">${backParasHtml}</div>
+        ${back.signature ? `<p class="poem-back-sig">${back.signature}</p>` : ""}
+      </div>
+      ${back.footer ? `<div class="poem-paper-footer">${back.footer}</div>` : ""}
+    `;
+
+    poemCard3DEl.classList.toggle("is-flipped", poemFlipped);
+    poemCard3DEl.setAttribute("aria-pressed", String(poemFlipped));
+    poemSideBadgeEl.textContent = poemFlipped ? "Back" : "Front";
+  }
+
+  function flipPoemCard(targetState = !poemFlipped) {
+    if (!poemCard3DEl || targetState === poemFlipped) return;
+    poemFlipped = targetState;
+    audio.unlock();
+    audio.playPageTurn(window.POEM_DATA?.flipSoundId || "page_turn");
+    poemCard3DEl.style.transform = "";
+    poemCard3DEl.classList.toggle("is-flipped", poemFlipped);
+    poemCard3DEl.setAttribute("aria-pressed", String(poemFlipped));
+    poemSideBadgeEl.textContent = poemFlipped ? "Back" : "Front";
+  }
+
+  if (poemCard3DEl) {
+    poemCard3DEl.addEventListener("pointerdown", (e) => {
+      poemDragStartX = e.clientX;
+      poemDragDeltaX = 0;
+      poemDidDrag = false;
+      poemCard3DEl.classList.add("is-dragging");
+    });
+
+    poemCard3DEl.addEventListener("pointermove", (e) => {
+      if (poemDragStartX === null) return;
+      poemDragDeltaX = e.clientX - poemDragStartX;
+      if (Math.abs(poemDragDeltaX) > 10) poemDidDrag = true;
+      const baseAngle = poemFlipped ? 180 : 0;
+      const dragAngle = Math.max(-75, Math.min(75, poemDragDeltaX * 0.45));
+      poemCard3DEl.style.transform = `rotateY(${baseAngle + dragAngle}deg)`;
+    });
+
+    const endPoemDrag = () => {
+      if (poemDragStartX === null) return;
+      const dx = poemDragDeltaX;
+      const wasDragged = poemDidDrag;
+      poemDragStartX = null;
+      poemDragDeltaX = 0;
+      poemCard3DEl.classList.remove("is-dragging");
+      poemCard3DEl.style.transform = "";
+
+      if (Math.abs(dx) > 48) {
+        flipPoemCard(dx < 0 ? !poemFlipped : !poemFlipped);
+      } else if (!wasDragged) {
+        flipPoemCard();
+      }
+    };
+
+    poemCard3DEl.addEventListener("pointerup", endPoemDrag);
+    poemCard3DEl.addEventListener("pointercancel", endPoemDrag);
+    poemCard3DEl.addEventListener("pointerleave", () => {
+      if (poemDragStartX !== null) endPoemDrag();
+    });
+
+    poemCard3DEl.addEventListener("keydown", (e) => {
+      if (state.route !== "poem") return;
+      if (e.key === "Enter" || e.key === " " || e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        flipPoemCard();
+      }
     });
   }
 

@@ -2316,3 +2316,188 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Poem 3D Rotatable Paper Sheet */
+.poem-shell {
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.poem-subtitle {
+  margin: 6px 0 0;
+  font-size: 14.5px;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.poem-stage {
+  margin-top: 22px;
+  perspective: 2200px;
+  display: flex;
+  justify-content: center;
+  touch-action: pan-y;
+}
+
+.poem-card-3d {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  height: 590px;
+  transform-style: preserve-3d;
+  transition: transform 0.68s cubic-bezier(0.24, 0.14, 0.2, 1);
+  cursor: grab;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.poem-card-3d:active {
+  cursor: grabbing;
+}
+
+.poem-card-3d.is-dragging {
+  transition: none;
+}
+
+.poem-card-3d.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.poem-card-3d:focus-visible .poem-face {
+  outline: 2px dashed var(--brass);
+  outline-offset: -8px;
+}
+
+.poem-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 34px 36px 26px;
+  border-radius: 6px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+  text-align: center;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.72), transparent 55%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(95, 79, 63, 0.025) 0px,
+      rgba(95, 79, 63, 0.025) 1px,
+      transparent 1px,
+      transparent 28px
+    ),
+    linear-gradient(180deg, #fffbf2 0%, #f4ebd8 100%);
+  border: 1.5px solid #c9ba9f;
+  box-shadow:
+    inset 0 0 0 8px rgba(255, 255, 255, 0.35),
+    inset 0 0 0 9.5px rgba(181, 147, 82, 0.35),
+    0 20px 38px rgba(45, 35, 27, 0.2),
+    0 4px 10px rgba(45, 35, 27, 0.12);
+}
+
+.poem-back {
+  transform: rotateY(180deg);
+  justify-content: center;
+  gap: 16px;
+  background:
+    radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.55), transparent 50%),
+    linear-gradient(180deg, #f8f0df 0%, #ecdfc5 100%);
+}
+
+.poem-eyebrow {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--lake);
+  margin-bottom: 8px;
+}
+
+.poem-paper-title {
+  margin: 0 0 18px;
+  font-size: 25px;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.poem-divider {
+  width: 64px;
+  height: 1.5px;
+  margin: 0 auto 20px;
+  background: var(--brass);
+}
+
+.poem-stanzas {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  font-size: 15.2px;
+  line-height: 1.62;
+  color: #34281f;
+}
+
+.poem-stanza {
+  margin: 0;
+}
+
+.poem-back-body {
+  max-width: 390px;
+  margin: 0 auto;
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.poem-back-body p {
+  margin: 0;
+}
+
+.poem-back-sig {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  font-style: italic;
+  color: var(--lake);
+}
+
+.poem-paper-footer {
+  margin-top: 22px;
+  font-size: 11.8px;
+  font-style: italic;
+  letter-spacing: 0.3px;
+  color: #84725d;
+}
+
+.poem-meta {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .poem-card-3d {
+    height: 560px;
+  }
+  .poem-face {
+    padding: 26px 22px 20px;
+  }
+  .poem-paper-title {
+    font-size: 21px;
+  }
+  .poem-stanzas {
+    font-size: 14.3px;
+    gap: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poem-card-3d {
+    transition-duration: 0.01ms !important;
+  }
+}

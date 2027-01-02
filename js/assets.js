@@ -152,5 +152,9 @@ window.ASSETS = {
     puzzle_correct: "assets/sounds/ch01_story_puzzle_correct.wav",
     quiz_correct: "assets/sounds/quiz_answer_correct.wav",
     quiz_incorrect: "assets/sounds/quiz_answer_incorrect.wav",
+
+    // Ready-to-fill background music slot for the Poem section
+    // (e.g. a soft bağlama or acoustic guitar recording in assets/sounds/).
+    poem_music: "",
   },
 };
